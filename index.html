@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SI-ENERGI | Purwarupa Dasbor Pemantauan & Kendali Energi Kampus</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-body: #f4f7f6;
+      --bg-card: #ffffff;
+      --primary: #1b5e20;
+      --primary-light: #e8f5e9;
+      --accent: #0277bd;
+      --warning: #ef6c00;
+      --danger: #c62828;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-body); color: var(--text-main); padding: 20px; }
+    .container { max-width: 1180px; margin: 0 auto; }
+    
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+      color: #fff; padding: 22px 28px; border-radius: 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; box-shadow: 0 4px 12px rgba(27,94,32,0.15);
+    }
+    header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.3px; }
+    header p { font-size: 0.9rem; opacity: 0.9; margin-top: 4px; }
+    .badge-sim {
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.4);
+      padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 600;
+    }
+
+    /* Summary Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card {
+      background: var(--bg-card); border-radius: 10px; padding: 18px 20px;
+      border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .card-label { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .card-val { font-size: 1.65rem; font-weight: 700; margin: 8px 0 4px; color: var(--primary); }
+    .card-sub { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* Interactive Controls & Rooms */
+    .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; margin-bottom: 20px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; color: var(--text-main); border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
+    
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #f9fafb; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    
+    .status-pill {
+      display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600;
+    }
+    .pill-on { background: #dcfce7; color: #166534; }
+    .pill-off { background: #fee2e2; color: #991b1b; }
+    .pill-safe { background: #e0f2fe; color: #075985; }
+
+    /* Slider Box */
+    .control-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-top: 12px; }
+    .control-box label { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .input-group label { font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    .input-group input {
+      width: 100%; padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem;
+    }
+
+    /* Charts */
+    .chart-wrap { position: relative; height: 250px; width: 100%; }
+
+    /* Log Alert */
+    .log-item {
+      padding: 10px 12px; border-left: 4px solid var(--primary); background: #f9fafb;
+      margin-bottom: 8px; border-radius: 0 6px 6px 0; font-size: 0.85rem;
+    }
+    .log-item.warn { border-left-color: var(--warning); background: #fffbeb; }
+    .log-time { font-weight: 700; color: var(--text-muted); font-size: 0.78rem; margin-right: 6px; }
+
+    footer {
+      text-align: center; font-size: 0.8rem; color: var(--text-muted);
+      margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>SI-ENERGI — Smart Integrated Energy Dashboard</h1>
+      <p>Purwarupa Sistem Pemantauan, Kendali Otomatis &amp; Pemodelan PLTS Kampus (UBSI Bogor)</p>
+    </div>
+    <div class="badge-sim">Mode: Purwarupa Fungsional Berbasis Simulasi</div>
+  </header>
+
+  <!-- Ringkasan KPI -->
+  <div class="grid-4">
+    <div class="card">
+      <div class="card-label">Total Konsumsi Beban</div>
+      <div class="card-val" id="kpiTotalKwh">5,40 kWh</div>
+      <div class="card-sub">Akumulasi Ruang A &amp; Ruang B</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Estimasi Biaya Dasar</div>
+      <div class="card-val" id="kpiTotalCost" style="color:#0277bd;">Rp 7.801,38</div>
+      <div class="card-sub">Tarif Acuan B-2/TR (Rp 1.444,70/kWh)</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Kontribusi Suplai PLTS</div>
+      <div class="card-val" id="kpiPltsPct" style="color:#2e7d32;">37,04%</div>
+      <div class="card-sub" id="kpiPltsKwh">2,00 kWh tersalurkan ke beban</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Sisa Suplai Jaringan PLN</div>
+      <div class="card-val" id="kpiPlnPct" style="color:#ef6c00;">62,96%</div>
+      <div class="card-sub" id="kpiPlnKwh">3,40 kWh (Estimasi Rp 4.911,98)</div>
+    </div>
+  </div>
+
+  <!-- Tabel Ruangan & Kontrol Simulasi Interaktif -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">1. Pemantauan Konsumsi &amp; Status Kendali per Ruangan</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Ruangan</th>
+            <th>Daya (kW)</th>
+            <th>Durasi</th>
+            <th>Energi (kWh)</th>
+            <th>Estimasi Biaya</th>
+            <th>Status Kendali</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Ruang A</strong><br><span style="font-size:0.78rem;color:#6b7280;">Lampu &amp; Perangkat</span></td>
+            <td id="tblPowA">0,50 kW</td>
+            <td id="tblDurA">6 jam</td>
+            <td id="tblKwhA"><strong>3,00 kWh</strong></td>
+            <td id="tblCostA">Rp 4.334,10</td>
+            <td><span class="status-pill pill-on" id="badgeA">Aktif (Terjadwal)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Ruang B</strong><br><span style="font-size:0.78rem;color:#6b7280;">Penerangan Kelas</span></td>
+            <td id="tblPowB">0,30 kW</td>
+            <td id="tblDurB">8 jam</td>
+            <td id="tblKwhB"><strong>2,40 kWh</strong></td>
+            <td id="tblCostB">Rp 3.467,28</td>
+            <td><span class="status-pill pill-off" id="badgeB">Mati Otomatis (Kosong)</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="control-box">
+        <label for="pltsSlider">
+          <span>Simulasi Energi PLTS Tersalurkan ke Beban:</span>
+          <span id="sliderValLabel" style="color:#1b5e20;">2,00 kWh</span>
+        </label>
+        <input type="range" id="pltsSlider" min="0" max="5.4" step="0.1" value="2.0" />
+        
+        <div class="input-row">
+          <div class="input-group">
+            <label>Daya Ruang A (Watt) &times; Jam</label>
+            <div style="display:flex;gap:6px;">
+              <input type="number" id="inPowA" value="500" min="0" step="50" />
+              <input type="number" id="inDurA" value="6" min="0" max="24" step="1" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Daya Ruang B (Watt) &times; Jam</label>
+            <div style="display:flex;gap:6px;">
+              <input type="number" id="inPowB" value="300" min="0" step="50" />
+              <input type="number" id="inDurB" value="8" min="0" max="24" step="1" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grafik Perbandingan Suplai PLTS vs PLN -->
+    <div class="card">
+      <div class="section-title">2. Neraca Suplai Energi (Substitusi PLTS vs PLN)</div>
+      <div class="chart-wrap">
+        <canvas id="pltsChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grafik Batang Ruangan & Log Aturan Safety/Saving -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">3. Perbandingan Konsumsi Energi per Ruangan (kWh)</div>
+      <div class="chart-wrap">
+        <canvas id="roomChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">4. Simulasi Log Aturan Keselamatan &amp; Penghematan</div>
+      <div class="log-item">
+        <span class="log-time">[08:00 WIB]</span> <strong>Saving Rule (Jadwal):</strong> Ruang A diaktifkan sesuai jadwal perkuliahan pagi (Sensor PZEM-004T aktif).
+      </div>
+      <div class="log-item">
+        <span class="log-time">[11:20 WIB]</span> <strong>Saving Rule (Okupansi):</strong> Ruang B terdeteksi kosong &gt; 10 menit oleh sensor PIR di luar jadwal; beban penerangan dipadamkan otomatis.
+      </div>
+      <div class="log-item warn">
+        <span class="log-time">[13:45 WIB]</span> <strong>Safety Rule (Suhu Titik):</strong> Sensor DS18B20 pada titik panel mencatat 42,5&deg;C (mendekati ambang 45&deg;C). Notifikasi peringatan dini disiapkan untuk WhatsApp Gateway (belum memutus pengaman).
+      </div>
+      <div style="margin-top:10px; font-size:0.78rem; color:#6b7280;">
+        *Catatan: Seluruh angka merupakan data simulasi terprogram (asumsi daya konstan, tarif Permen ESDM No. 7/2024 Rp 1.444,70/kWh).
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    SI-ENERGI Prototype Web Dashboard &bull; Dibangun dengan HTML, CSS, JavaScript &amp; Chart.js &bull; LKTI EcoVibes 2026
+  </footer>
+</div>
+
+<script>
+  const TARIF = 1444.70;
+
+  const fmtNum = (n) => n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtRp = (n) => 'Rp ' + n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  // Inisialisasi Chart.js
+  const ctxPlts = document.getElementById('pltsChart').getContext('2d');
+  const pltsChart = new Chart(ctxPlts, {
+    type: 'doughnut',
+    data: {
+      labels: ['Suplai PLTS ke Beban (kWh)', 'Suplai Jaringan PLN (kWh)'],
+      datasets: [{
+        data: [2.00, 3.40],
+        backgroundColor: ['#2e7d32', '#ef6c00'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' }
+      }
+    }
+  });
+
+  const ctxRoom = document.getElementById('roomChart').getContext('2d');
+  const roomChart = new Chart(ctxRoom, {
+    type: 'bar',
+    data: {
+      labels: ['Ruang A (0,5 kW x 6 jam)', 'Ruang B (0,3 kW x 8 jam)'],
+      datasets: [{
+        label: 'Konsumsi Energi (kWh)',
+        data: [3.00, 2.40],
+        backgroundColor: ['#1b5e20', '#0277bd'],
+        borderRadius: 6,
+        barThickness: 48
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'Energi (kWh)' } }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+
+  function updateDashboard() {
+    const powA = Math.max(0, parseFloat(document.getElementById('inPowA').value) || 0) / 1000;
+    const durA = Math.max(0, parseFloat(document.getElementById('inDurA').value) || 0);
+    const powB = Math.max(0, parseFloat(document.getElementById('inPowB').value) || 0) / 1000;
+    const durB = Math.max(0, parseFloat(document.getElementById('inDurB').value) || 0);
+
+    const kwhA = powA * durA;
+    const kwhB = powB * durB;
+    const totalKwh = kwhA + kwhB;
+
+    const slider = document.getElementById('pltsSlider');
+    slider.max = totalKwh.toFixed(2);
+    if (parseFloat(slider.value) > totalKwh) {
+      slider.value = totalKwh.toFixed(2);
+    }
+
+    const pltsKwh = parseFloat(slider.value) || 0;
+    const plnKwh = Math.max(0, totalKwh - pltsKwh);
+
+    const pctPlts = totalKwh > 0 ? (pltsKwh / totalKwh) * 100 : 0;
+    const pctPln = totalKwh > 0 ? (plnKwh / totalKwh) * 100 : 0;
+
+    const costA = kwhA * TARIF;
+    const costB = kwhB * TARIF;
+    const totalCost = totalKwh * TARIF;
+    const plnCost = plnKwh * TARIF;
+
+    // Update KPI
+    document.getElementById('kpiTotalKwh').textContent = fmtNum(totalKwh) + ' kWh';
+    document.getElementById('kpiTotalCost').textContent = fmtRp(totalCost);
+    document.getElementById('kpiPltsPct').textContent = fmtNum(pctPlts) + '%';
+    document.getElementById('kpiPltsKwh').textContent = fmtNum(pltsKwh) + ' kWh tersalurkan ke beban';
+    document.getElementById('kpiPlnPct').textContent = fmtNum(pctPln) + '%';
+    document.getElementById('kpiPlnKwh').textContent = fmtNum(plnKwh) + ' kWh (Estimasi ' + fmtRp(plnCost) + ')';
+
+    // Update Tabel
+    document.getElementById('tblPowA').textContent = fmtNum(powA) + ' kW';
+    document.getElementById('tblDurA').textContent = durA + ' jam';
+    document.getElementById('tblKwhA').innerHTML = '<strong>' + fmtNum(kwhA) + ' kWh</strong>';
+    document.getElementById('tblCostA').textContent = fmtRp(costA);
+
+    document.getElementById('tblPowB').textContent = fmtNum(powB) + ' kW';
+    document.getElementById('tblDurB').textContent = durB + ' jam';
+    document.getElementById('tblKwhB').innerHTML = '<strong>' + fmtNum(kwhB) + ' kWh</strong>';
+    document.getElementById('tblCostB').textContent = fmtRp(costB);
+
+    document.getElementById('sliderValLabel').textContent = fmtNum(pltsKwh) + ' kWh';
+
+    // Update Grafik
+    pltsChart.data.datasets[0].data = [Number(pltsKwh.toFixed(2)), Number(plnKwh.toFixed(2))];
+    pltsChart.update();
+
+    roomChart.data.labels = [
+      `Ruang A (${fmtNum(powA)} kW x ${durA} jam)`,
+      `Ruang B (${fmtNum(powB)} kW x ${durB} jam)`
+    ];
+    roomChart.data.datasets[0].data = [Number(kwhA.toFixed(2)), Number(kwhB.toFixed(2))];
+    roomChart.update();
+  }
+
+  ['pltsSlider', 'inPowA', 'inDurA', 'inPowB', 'inDurB'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateDashboard);
+  });
+
+  updateDashboard();
+</script>
+</body>
+</html>
