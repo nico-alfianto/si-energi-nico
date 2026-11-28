@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>SI-ENERGI | Smart Campus Energy & EBT UBSI Bogor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-body: #f8fafc;
+      --bg-card: #ffffff;
+      --nav-bg: #0f172a;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #f0fdfa;
+      --primary-border: #ccfbf1;
+      --solar: #b45309;
+      --solar-soft: #fffbeb;
+      --slate-accent: #334155;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --wa-teal: #075e54;
+      --wa-bg: #efeae2;
+      --wa-bubble-in: #ffffff;
+      --wa-bubble-out: #dcf8c6;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    html, body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.5;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* ================= NAVBAR DIAM (RESPONSIF DESKTOP & HP) ================= */
+    .navbar {
+      background: var(--nav-bg);
+      color: #fff;
+      position: static;
+      border-bottom: 1px solid #1e293b;
+      width: 100%;
+    }
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .nav-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px; background: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; color: #fff;
+      letter-spacing: 0.5px;
+    }
+    .brand-text { min-width: 0; }
+    .brand-text h1 { font-size: 1rem; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap; }
+    .brand-text span { font-size: 0.69rem; color: #94a3b8; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .hamburger {
+      display: none; background: #1e293b; border: 1px solid #334155;
+      color: #fff; padding: 7px 12px; border-radius: 7px; font-size: 0.79rem; font-weight: 600; cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .nav-item {
+      background: transparent; border: none; color: #cbd5e1; padding: 8px 11px;
+      border-radius: 7px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .nav-item:hover { background: #1e293b; color: #fff; }
+    .nav-item.active { background: var(--primary); color: #fff; }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .profile-chip {
+      background: #1e293b; border: 1px solid #334155; color: #f8fafc;
+      padding: 6px 11px; border-radius: 20px; font-size: 0.73rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      max-width: 100%;
+    }
+    .profile-chip span:last-child {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px;
+    }
+    .profile-chip:hover { border-color: #5eead4; }
+    .dot-online { width: 7px; height: 7px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
+
+    .btn-nav-help {
+      background: #1e293b; border: 1px solid #475569; color: #e2e8f0;
+      padding: 6px 11px; border-radius: 7px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-nav-login {
+      background: var(--primary); color: #fff; border: none;
+      padding: 6px 12px; border-radius: 7px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-nav-logout {
+      background: #334155; color: #fca5a5; border: 1px solid #475569;
+      padding: 6px 11px; border-radius: 7px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    }
+
+    @media (max-width: 1140px) {
+      .nav-container { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
+      .nav-top-row { width: 100%; }
+      .hamburger { display: inline-block; }
+      .nav-links {
+        display: none; width: 100%; flex-direction: column; align-items: stretch;
+        padding-top: 8px; border-top: 1px solid #1e293b; gap: 4px;
+      }
+      .nav-links.open { display: flex; }
+      .nav-item { text-align: left; padding: 10px 12px; width: 100%; }
+      .nav-actions {
+        width: 100%; display: grid; grid-template-columns: 1fr auto auto; gap: 6px;
+        padding-top: 8px; border-top: 1px solid #1e293b;
+      }
+      .profile-chip { justify-content: flex-start; border-radius: 8px; padding: 7px 10px; }
+      .profile-chip span:last-child { max-width: 145px; }
+    }
+
+    @media (max-width: 440px) {
+      .nav-actions { grid-template-columns: 1fr 1fr; }
+      .profile-chip { grid-column: 1 / -1; }
+      .profile-chip span:last-child { max-width: 100%; }
+      .btn-nav-help, .btn-nav-login, .btn-nav-logout { width: 100%; text-align: center; padding: 8px; }
+    }
+
+    /* ================= ANNOUNCEMENT BANNER ================= */
+    .announcement-bar { max-width: 1280px; margin: 12px auto 0; padding: 0 14px; }
+    .announce-card {
+      background: #ffffff; border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .announce-tag {
+      background: var(--primary-soft); color: var(--primary-dark); border: 1px solid var(--primary-border);
+      font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 5px; text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* ================= MAIN CONTAINER & CARDS ================= */
+    .main-wrap { max-width: 1280px; margin: 0 auto; padding: 14px; }
+    .page-section { display: none; width: 100%; }
+    .page-section.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    .top-toolbar {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .toolbar-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .grid-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .flow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+
+    @media (max-width: 1024px) {
+      .grid-4, .flow-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .grid-4, .flow-grid { grid-template-columns: 1fr; gap: 10px; }
+      .grid-rooms { grid-template-columns: 1fr; gap: 10px; }
+      .top-toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar-btns { width: 100%; flex-direction: column; align-items: stretch; }
+      .toolbar-btns .btn, .toolbar-btns .select-period { width: 100%; justify-content: center; }
+    }
+
+    .card {
+      background: var(--bg-card); border-radius: 12px; padding: 15px 16px;
+      border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(15,23,42,0.03);
+      min-width: 0; overflow: hidden;
+    }
+    .card-label { font-size: 0.71rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .card-val { font-size: clamp(1.18rem, 2.2vw, 1.48rem); font-weight: 700; margin: 4px 0 3px; color: var(--text-main); }
+    .card-sub { font-size: 0.76rem; color: var(--text-muted); }
+
+    .section-title {
+      font-size: 0.92rem; font-weight: 700; margin-bottom: 12px; color: var(--text-main);
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+
+    .flow-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 14px;
+      border-top: 3px solid var(--slate-accent); min-width: 0;
+    }
+    .flow-dir {
+      display: inline-block; font-size: 0.67rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 5px; text-transform: uppercase; margin-bottom: 6px;
+      background: #f1f5f9; color: #334155; letter-spacing: 0.3px;
+    }
+
+    /* SPK Recommendation Cards */
+    .dss-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px;
+      margin-bottom: 12px; background: #fff; border-left: 4px solid var(--primary);
+    }
+    .dss-card.hardware-add { border-left-color: var(--solar); background: #fffdf7; }
+    .dss-card.device-tune { border-left-color: var(--primary); background: #f8fafc; }
+    .dss-header {
+      display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .auth-badge {
+      font-size: 0.69rem; font-weight: 700; padding: 3px 8px; border-radius: 5px;
+      background: #1e293b; color: #fff; text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .auth-badge.sarpras { background: var(--primary); }
+    .auth-badge.pimpinan { background: var(--solar); }
+    .auth-badge.admin { background: #334155; }
+    .dss-metrics {
+      display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.76rem; color: var(--text-main);
+      background: #ffffff; border: 1px solid var(--border); padding: 7px 10px; border-radius: 7px;
+      margin: 8px 0;
+    }
+
+    /* Publik Notice Cards */
+    .notice-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+      margin-bottom: 10px; background: #fff; border-left: 4px solid var(--primary);
+    }
+    .notice-item.warn { border-left-color: var(--solar); background: var(--solar-soft); }
+    .notice-item.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+    .notice-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 4px;
+    }
+    .notice-badge {
+      font-size: 0.67rem; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+      background: var(--primary-soft); color: var(--primary-dark); text-transform: uppercase;
+    }
+    .notice-item.warn .notice-badge { background: #fef3c7; color: #92400e; }
+    .notice-item.danger .notice-badge { background: #fee2e2; color: #991b1b; }
+
+    .btn {
+      padding: 8px 13px; border: none; border-radius: 8px; font-size: 0.79rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-dark { background: #1e293b; color: #fff; }
+    .btn-solar { background: var(--solar); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text-main); }
+
+    .select-period {
+      padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.79rem; font-weight: 600; background: #fff; color: var(--text-main);
+    }
+    .input-field {
+      width: 100%; padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.84rem;
+    }
+
+    /* Filter Bar Responsif di Halaman Ruangan */
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    @media (max-width: 600px) {
+      .filter-group { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      .filter-group .btn { width: 100%; font-size: 0.75rem; padding: 8px 6px; text-align: center; }
+      .filter-floor-group { display: flex; flex-direction: column; width: 100%; gap: 6px; }
+      .filter-floor-group .btn { width: 100%; justify-content: flex-start; text-align: left; }
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; min-width: 580px; border-collapse: collapse; font-size: 0.79rem; }
+    th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--text-muted); font-size: 0.69rem; text-transform: uppercase; position: sticky; top: 0; z-index: 1; }
+
+    /* Room Cards */
+    .room-card {
+      border: 1px solid var(--border); border-radius: 11px; padding: 14px; background: #fff;
+      display: flex; flex-direction: column; gap: 8px; min-width: 0;
+    }
+    .room-card.saving-active { border-left: 4px solid var(--solar); background: #fffbeb; }
+    .room-card.normal-on { border-left: 4px solid var(--primary); }
+    .floor-badge {
+      display: inline-block; font-size: 0.66rem; font-weight: 700; padding: 2px 7px;
+      border-radius: 4px; background: #e2e8f0; color: #1e293b; margin-bottom: 3px;
+      letter-spacing: 0.3px;
+    }
+    .pill { padding: 3px 8px; border-radius: 6px; font-size: 0.69rem; font-weight: 700; white-space: nowrap; }
+    .pill-on { background: var(--primary-soft); color: var(--primary-dark); border: 1px solid var(--primary-border); }
+    .pill-auto-off { background: #fef3c7; color: #92400e; }
+    .pill-standby { background: #f1f5f9; color: #334155; }
+    .sensor-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f8fafc; padding: 6px 10px; border-radius: 7px; font-size: 0.78rem; border: 1px solid #e2e8f0;
+    }
+    .toggle-btn { padding: 4px 9px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.72rem; font-weight: 600; cursor: pointer; background: #fff; }
+    .toggle-btn.occupied { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+    .toggle-btn.empty { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .toggle-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    /* Mockup HP WhatsApp Interaktif */
+    .phone-frame {
+      width: 100%; max-width: 400px; margin: 0 auto; border: 8px solid #1e293b; border-radius: 22px;
+      overflow: hidden; background: var(--wa-bg); box-shadow: 0 10px 25px rgba(15,23,42,0.12);
+    }
+    .phone-notch { background: #1e293b; color: #cbd5e1; text-align: center; font-size: 0.65rem; padding: 4px 0; letter-spacing: 0.3px; }
+    .wa-top { background: var(--wa-teal); color: #fff; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+    .wa-avatar { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: #0f766e; border: 1px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.76rem; }
+    .wa-chat-area { padding: 11px; height: 245px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+    .wa-msg { background: var(--wa-bubble-out); padding: 8px 10px; border-radius: 9px; font-size: 0.76rem; line-height: 1.4; color: #111b21; box-shadow: 0 1px 2px rgba(0,0,0,0.08); max-width: 92%; align-self: flex-end; }
+    .wa-msg.incoming { background: var(--wa-bubble-in); align-self: flex-start; }
+    .wa-msg.alert { background: #fee2e2; border-left: 3px solid var(--danger); align-self: flex-start; }
+    .wa-msg-time { text-align: right; font-size: 0.62rem; color: #64748b; margin-top: 3px; }
+    .wa-quick-options {
+      background: #e2e8f0; padding: 7px 8px; display: flex; flex-wrap: wrap; gap: 5px;
+      border-top: 1px solid #cbd5e1;
+    }
+    .wa-chip-btn {
+      background: #ffffff; border: 1px solid #94a3b8; color: #0f172a;
+      padding: 4px 8px; border-radius: 12px; font-size: 0.69rem; font-weight: 600; cursor: pointer;
+    }
+    .wa-chip-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .wa-input-bar { background: #f0f2f5; padding: 8px; display: flex; gap: 6px; border-top: 1px solid #cbd5e1; }
+
+    /* Modals Responsif HP & Desktop */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65);
+      z-index: 999; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+      border-radius: 14px; padding: 18px 20px; box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+    }
+    @media (max-width: 560px) {
+      .modal-box { padding: 15px 14px; border-radius: 12px; }
+      .form-grid-2 { grid-template-columns: 1fr !important; }
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .modal-header h3 { font-size: 1rem; color: var(--text-main); }
+    .btn-close {
+      background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155;
+      padding: 5px 10px; border-radius: 7px; font-size: 0.75rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .guide-block {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 9px;
+      padding: 11px 13px; margin-bottom: 10px; font-size: 0.8rem; line-height: 1.5;
+    }
+    .guide-block h4 { color: var(--primary-dark); font-size: 0.85rem; margin-bottom: 4px; }
+    .guide-block ul, .guide-block ol { padding-left: 18px; color: var(--text-muted); }
+
+    .cred-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 7px; font-size: 0.77rem;
+    }
+    .cred-row code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+
+    /* Chart Container Anti-Potong di HP & Desktop */
+    .chart-wrap { position: relative; height: 245px; width: 100%; max-width: 100%; }
+    @media (max-width: 560px) { .chart-wrap { height: 210px; } }
+
+    /* Footer Diam di Bawah */
+    footer {
+      text-align: center; font-size: 0.76rem; color: var(--text-muted);
+      margin-top: 26px; padding: 16px 14px; border-top: 1px solid var(--border);
+      background: #f1f5f9;
+    }
+    .footer-note {
+      display: block; font-size: 0.71rem; color: #64748b; margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. MODAL LOGIN PENGELOLA ================= -->
+  <div id="loginModal" class="modal-overlay" onclick="if(event.target===this) closeModal('loginModal')">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-header">
+        <h3>Login Pengelola Gedung UBSI Bogor</h3>
+        <button class="btn-close" onclick="closeModal('loginModal')">Tutup</button>
+      </div>
+      <p style="font-size:0.81rem; color:var(--text-muted); margin-bottom:12px;">
+        Dosen &amp; Mahasiswa dapat melihat informasi &amp; peringatan publik tanpa login. Login di bawah khusus untuk <strong>Super Admin</strong>, <strong>Teknisi Sarpras</strong>, dan <strong>Pimpinan / GreenMetric</strong>.
+      </p>
+
+      <form onsubmit="handleLoginSubmit(event)">
+        <div style="margin-bottom:10px;">
+          <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Username / Email</label>
+          <input type="text" id="loginEmail" class="input-field" placeholder="Masukkan email pengelola..." required />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Password</label>
+          <input type="password" id="loginPass" class="input-field" placeholder="Masukkan password..." required />
+        </div>
+        <div id="loginErr" style="color:var(--danger); font-size:0.77rem; font-weight:600; margin-bottom:8px; display:none;">
+          Email atau password salah. Gunakan akun pada daftar di bawah.
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;">Masuk ke Dasbor Pengelola</button>
+      </form>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1;">
+        <div style="font-size:0.75rem; font-weight:700; margin-bottom:7px; color:var(--text-main);">Daftar Akun Pengelola (Klik "Pakai" untuk Masuk Otomatis):</div>
+        <div id="loginAccountList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 2. MODAL PROFIL PENGGUNA ================= -->
+  <div id="profileModal" class="modal-overlay" onclick="if(event.target===this) closeModal('profileModal')">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>Profil Pengguna Aktif</h3>
+        <button class="btn-close" onclick="closeModal('profileModal')">Tutup</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+        <div id="profAvatar" style="width:50px; height:50px; flex-shrink:0; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:700;">DM</div>
+        <div>
+          <div id="profName" style="font-weight:700; font-size:1rem;">Dosen &amp; Mahasiswa (Akses Publik)</div>
+          <div id="profRoleBadge" style="font-size:0.75rem; color:var(--primary); font-weight:700;">Peran: Publik (Tanpa Login)</div>
+        </div>
+      </div>
+      <div class="guide-block" style="margin-bottom:0;">
+        <p><strong>Email / ID:</strong> <span id="profEmail">publik@ubsi.ac.id</span></p>
+        <p><strong>Lokasi Gedung:</strong> <span id="profUnit">Kampus UBSI Bogor (Gedung 4 Lantai)</span></p>
+        <p style="margin-top:6px;"><strong>Hak Akses:</strong> <span id="profPerm">Melihat pemberitahuan energi kampus, peringatan sistem, dan status ketersediaan ruangan Lantai 1-4.</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3. MODAL BANTUAN & CHATBOT WA INTERAKTIF ================= -->
+  <div id="helpModal" class="modal-overlay" onclick="if(event.target===this) closeModal('helpModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Panduan Sistem &amp; Chatbot Otomatis WhatsApp Gateway</h3>
+        <button class="btn-close" onclick="closeModal('helpModal')">Tutup</button>
+      </div>
+
+      <div class="grid-equal" style="margin-bottom:0;">
+        <div>
+          <div class="guide-block">
+            <h4>Otoritas Sistem Penunjang Keputusan (SPK)</h4>
+            <ul>
+              <li><strong>Teknisi Sarpras:</strong> Berwenang menyesuaikan pengaturan relay PIR, jadwal sensor, dan kalibrasi batas suhu perangkat.</li>
+              <li><strong>Pimpinan / GreenMetric:</strong> Berwenang menyetujui penambahan kapasitas panel surya PLTS atau baterai penyimpanan berdasarkan audit log.</li>
+              <li><strong>Super Admin:</strong> Akses menyeluruh lintas teknis, audit, dan kebijakan publikasi kampus.</li>
+            </ul>
+          </div>
+
+          <div class="guide-block" style="margin-bottom:0;">
+            <h4>Log Disposisi &amp; Eskalasi WhatsApp Terkirim</h4>
+            <div id="waDispatchLogModal" style="font-size:0.76rem; color:var(--text-muted); max-height:175px; overflow-y:auto;">
+              Belum ada disposisi baru. Pilih menu pada Chatbot WhatsApp di samping untuk menguji pengiriman otomatis ke pihak berwenang.
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="phone-frame" style="max-width:100%;">
+            <div class="phone-notch">SI-ENERGI Auto-Bot &amp; Disposisi Pihak Terkait</div>
+            <div class="wa-top">
+              <div class="wa-avatar">BOT</div>
+              <div>
+                <div style="font-weight:700; font-size:0.82rem;">Bot Otomatis SI-ENERGI</div>
+                <div style="font-size:0.67rem; opacity:0.9;">Pilih opsi di bawah untuk respon &amp; eskalasi otomatis</div>
+              </div>
+            </div>
+            <div class="wa-chat-area" id="helpWaChat" style="height:205px;">
+              <div class="wa-msg incoming">
+                <strong>[AUTO-BOT SI-ENERGI AKTIF]</strong><br>
+                Silakan pilih topik di bawah ini. Sistem akan menganalisis log terkini dan mengirimkan laporan ke pihak berwenang terkait.
+                <div class="wa-msg-time">Sistem Otomatis</div>
+              </div>
+            </div>
+            <div class="wa-quick-options">
+              <button class="wa-chip-btn" onclick="triggerWaBotOption('tuning', 'Helpdesk Modal')">1. Rekomendasi Setelan Alat (Sarpras)</button>
+              <button class="wa-chip-btn" onclick="triggerWaBotOption('upgrade', 'Helpdesk Modal')">2. Usulan Tambah Kapasitas PLTS (Pimpinan)</button>
+              <button class="wa-chip-btn" onclick="triggerWaBotOption('sensor_check', 'Helpdesk Modal')">3. Cek Status Sensor &amp; Relay (Sarpras)</button>
+              <button class="wa-chip-btn" onclick="triggerWaBotOption('schedule_policy', 'Helpdesk Modal')">4. Usul Revisi Jadwal Ruangan (Admin)</button>
+            </div>
+            <div class="wa-input-bar">
+              <input type="text" id="helpWaInput" class="input-field" style="padding:6px 9px; font-size:0.78rem;" placeholder="Atau ketik pertanyaan/laporan..." onkeypress="if(event.key==='Enter') sendCustomWaHelp()" />
+              <button class="btn btn-primary" style="padding:6px 10px; font-size:0.75rem;" onclick="sendCustomWaHelp()">Kirim</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= NAVBAR UTAMA (DIAM DI ATAS / NON-STICKY) ================= -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-top-row">
+        <div class="nav-brand">
+          <div class="brand-icon">SE</div>
+          <div class="brand-text">
+            <h1>SI-ENERGI</h1>
+            <span>UBSI Kampus Bogor (Gedung 4 Lantai)</span>
+          </div>
+        </div>
+        <button class="hamburger" onclick="toggleMobileNav()">Menu</button>
+      </div>
+
+      <div class="nav-links" id="navLinks">
+        <!-- Menu Khusus Publik -->
+        <button class="nav-item active" id="navPublicBtn" data-page="page-public" onclick="openPage('page-public', this)">Pemberitahuan &amp; Peringatan</button>
+        <!-- Menu Teknis (Sarpras & Super Admin) -->
+        <button class="nav-item" id="navFlowBtn" data-page="page-flow" onclick="openPage('page-flow', this)" style="display:none;">Telemetry Arus &amp; Tegangan</button>
+        <button class="nav-item" id="navRoomsBtn" data-page="page-rooms" onclick="openPage('page-rooms', this)" style="display:none;">Kendali Teknis Lantai 1-4</button>
+        <button class="nav-item" id="navSafetyBtn" data-page="page-safety" onclick="openPage('page-safety', this)" style="display:none;">Proteksi Suhu &amp; Bot WA</button>
+        <!-- Menu Audit & GreenMetric (Pimpinan & Super Admin) -->
+        <button class="nav-item" id="navImpactBtn" data-page="page-impact" onclick="openPage('page-impact', this)" style="display:none;">Audit Biaya &amp; GreenMetric</button>
+        <!-- Menu Sistem Penunjang Keputusan (Sarpras, Pimpinan, Super Admin) -->
+        <button class="nav-item" id="navDssBtn" data-page="page-dss" onclick="openPage('page-dss', this)" style="display:none;">Penunjang Keputusan (SPK)</button>
+        <!-- Menu Khusus Super Admin -->
+        <button class="nav-item" id="navAdminBtn" data-page="page-admin" onclick="openPage('page-admin', this)" style="display:none;">Manajemen User &amp; Info</button>
+      </div>
+
+      <div class="nav-actions">
+        <div class="profile-chip" onclick="openModal('profileModal')" title="Lihat Profil Pengguna">
+          <span class="dot-online"></span>
+          <span id="navProfileName">Publik (Dosen/Mahasiswa)</span>
+        </div>
+        <button class="btn-nav-help" onclick="openModal('helpModal')">Bot WA / Bantuan</button>
+        <button class="btn-nav-login" id="btnShowLogin" onclick="openModal('loginModal')">Login Pengelola</button>
+        <button class="btn-nav-logout" id="btnDoLogout" onclick="logoutToPublic()" style="display:none;">Keluar</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= PESAN / PENGUMUMAN KAMPUS ================= -->
+  <div class="announcement-bar">
+    <div class="announce-card">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="announce-tag">Pengumuman Kampus</span>
+        <span id="announcementText" style="font-size:0.81rem; color:var(--text-main); font-weight:500;">
+          Suplai energi surya PLTS atap beroperasi optimal. Dosen &amp; mahasiswa diimbau mematikan perangkat di Ruang 301-306 dan Lab Komputer Lt. 2 setelah selesai digunakan.
+        </span>
+      </div>
+      <span id="announcementMeta" style="font-size:0.72rem; color:var(--text-muted);">Oleh: Super Admin | Real-Time</span>
+    </div>
+  </div>
+
+  <!-- ================= KONTEN UTAMA ================= -->
+  <div class="main-wrap">
+    <!-- Toolbar Kontekstual per Role -->
+    <div class="top-toolbar">
+      <div style="font-size:0.8rem; color:var(--text-main);" id="roleAccessNote">
+        <strong>Portal Informasi Publik (Dosen &amp; Mahasiswa):</strong> Menampilkan pemberitahuan energi kampus, status peringatan keselamatan, dan informasi ruangan aktif Lantai 1-4.
+      </div>
+      <div class="toolbar-btns" id="toolbarActions">
+        <span style="font-size:0.76rem; font-weight:700; color:var(--primary);" id="liveClockBadge">Memuat waktu...</span>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         HALAMAN 0 (KHUSUS PUBLIK): PEMBERITAHUAN, PERINGATAN & STATUS KAMPUS
+         ========================================================================= -->
+    <div id="page-public" class="page-section active">
+      <div class="grid-4">
+        <div class="card" style="border-top:3px solid var(--primary);">
+          <div class="card-label">Status Suplai Energi Gedung</div>
+          <div class="card-val" style="color:var(--primary);" id="pubEnergyStatus">OPTIMAL (EBT + PLN)</div>
+          <div class="card-sub" id="pubEnergySub">PLTS Atap aktif menopang beban operasional</div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--solar);">
+          <div class="card-label">Status Peringatan Sistem</div>
+          <div class="card-val" style="color:var(--primary-dark);" id="pubAlertStatus">AMAN / NORMAL</div>
+          <div class="card-sub" id="pubAlertSub">Suhu panel &amp; distribusi listrik terkendali</div>
+        </div>
+        <div class="card" style="border-top:3px solid #334155;">
+          <div class="card-label">Ruangan Aktif Digunakan</div>
+          <div class="card-val" id="pubActiveRooms">8 Zona Aktif</div>
+          <div class="card-sub">Dari total 14 zona Lantai 1 - Lantai 4</div>
+        </div>
+        <div class="card" style="border-top:3px solid #64748b;">
+          <div class="card-label">Waktu Pembaruan Sistem</div>
+          <div class="card-val" style="font-size:1.05rem;" id="pubLastUpdate">-</div>
+          <div class="card-sub">Sinkronisasi otomatis sensor kampus</div>
+        </div>
+      </div>
+
+      <div class="grid-equal">
+        <div class="card">
+          <div class="section-title">
+            <span>Papan Pemberitahuan &amp; Peringatan Kampus (Real-Time)</span>
+            <span class="pill pill-on">Live Board</span>
+          </div>
+          <div id="publicNoticeFeed"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>Informasi Status Ruangan Lantai 1 - 4 (Panduan Civitas)</span>
+            <select id="pubFloorSelect" class="select-period" style="padding:4px 8px; font-size:0.75rem;" onchange="renderPublicRoomSummary()">
+              <option value="all">Semua Lantai (1-4)</option>
+              <option value="1">Lantai 1 (Admin, Dosen, Mushola)</option>
+              <option value="2">Lantai 2 (Lab Komp, UKS, Student Corner)</option>
+              <option value="3">Lantai 3 (Ruang Kuliah 301-306)</option>
+              <option value="4">Lantai 4 (Aula Utama)</option>
+            </select>
+          </div>
+          <div class="table-wrap" style="max-height:340px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Lantai</th>
+                  <th>Nama Ruangan / Zona</th>
+                  <th>Status Penggunaan</th>
+                  <th>Keterangan Energi</th>
+                </tr>
+              </thead>
+              <tbody id="publicRoomsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         HALAMAN 1 (TEKNIS - SARPRAS & SUPER ADMIN): TELEMETRY ARUS & TEGANGAN
+         ========================================================================= -->
+    <div id="page-flow" class="page-section">
+      <div class="flow-grid">
+        <div class="flow-card" style="border-top-color:var(--solar);">
+          <span class="flow-dir" style="background:var(--solar-soft); color:var(--solar);">ARUS MASUK 1 (EBT PLTS)</span>
+          <div class="card-val" id="flowInPltsAmp" style="color:var(--solar);">11,45 A</div>
+          <div class="card-sub" id="flowInPltsSub">Daya Masuk PLTS: 2.520 W (Panel Atap Lt. 4)</div>
+        </div>
+        <div class="flow-card" style="border-top-color:#334155;">
+          <span class="flow-dir">ARUS MASUK 2 (IMPOR PLN)</span>
+          <div class="card-val" id="flowInPlnAmp">3,86 A</div>
+          <div class="card-sub" id="flowInPlnSub">Backup Grid PLN: 850 W (Menopang Beban Gedung)</div>
+        </div>
+        <div class="flow-card" style="border-top-color:var(--primary);">
+          <span class="flow-dir" style="background:var(--primary-soft); color:var(--primary-dark);">ARUS KELUAR (BEBAN LT. 1-4)</span>
+          <div class="card-val" id="flowOutLoadAmp" style="color:var(--primary);">15,32 A</div>
+          <div class="card-sub" id="flowOutLoadSub">Total Konsumsi Gedung 4 Lantai: 3.370 W</div>
+        </div>
+        <div class="flow-card" style="border-top-color:#64748b;">
+          <span class="flow-dir">TEGANGAN &amp; NERACA ARUS</span>
+          <div class="card-val" id="flowNetAmp">220,0 V | -3,86 A</div>
+          <div class="card-sub" id="flowNetSub">Defisit -850 W (Ditopang PLN)</div>
+        </div>
+      </div>
+
+      <div class="grid-equal">
+        <div class="card">
+          <div class="section-title">
+            <span>Grafik 1: Arus Masuk (PLTS + PLN) vs Arus Keluar (Ampere)</span>
+            <div id="solarControlBtns" style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-outline" style="padding:5px 9px; font-size:0.73rem;" onclick="setIrradiance(250)">Awan (250 W/m2)</button>
+              <button class="btn btn-solar" style="padding:5px 9px; font-size:0.73rem;" onclick="setIrradiance(880)">Terik (880 W/m2)</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="currentStreamChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>Grafik 2: Profil Daya Aktif (Watt) &amp; Tegangan Grid (Volt)</span>
+            <span style="font-size:0.72rem; color:var(--text-muted);">Sensor PZEM-004T</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="powerVoltChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="solarSliderBox" class="card" style="margin-bottom:16px; background:#f8fafc;">
+        <div class="grid-equal" style="margin-bottom:0;">
+          <div>
+            <label for="irrSlider" style="display:flex; justify-content:space-between; font-size:0.81rem; font-weight:700; margin-bottom:6px; gap:8px;">
+              <span>Kalibrasi / Simulasi Sensor Iradiasi Surya (W/m2):</span>
+              <span id="irrValTxt" style="color:var(--solar);">850 W/m2</span>
+            </label>
+            <input type="range" id="irrSlider" min="80" max="1050" step="10" value="850" style="width:100%; accent-color:var(--primary);" />
+          </div>
+          <div>
+            <label for="voltSlider" style="display:flex; justify-content:space-between; font-size:0.81rem; font-weight:700; margin-bottom:6px; gap:8px;">
+              <span>Simulasi Fluktuasi Tegangan Jaringan AC (Volt):</span>
+              <span id="voltValTxt" style="color:var(--primary);">220,0 V</span>
+            </label>
+            <input type="range" id="voltSlider" min="205" max="235" step="0.5" value="220" style="width:100%; accent-color:var(--slate-accent);" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Rekap Log Telemetry Arus &amp; Tegangan (Tanggal &amp; Waktu Real-Time)</span>
+          <span style="font-size:0.72rem; color:var(--primary); font-weight:700;" id="dbSyncBadge">Firebase Live</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal &amp; Waktu (WIB)</th>
+                <th>Tegangan</th>
+                <th>Masuk PLTS</th>
+                <th>Masuk PLN</th>
+                <th>Keluar Beban</th>
+                <th>Neraca Arus</th>
+                <th>Status Sistem</th>
+              </tr>
+            </thead>
+            <tbody id="currentLogTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         HALAMAN 2 (TEKNIS - SARPRAS & SUPER ADMIN): KENDALI RUANG LANTAI 1-4
+         ========================================================================= -->
+    <div id="page-rooms" class="page-section">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="section-title">
+          <span>Grafik Distribusi Beban Daya Aktif per Lantai (Watt)</span>
+          <span style="font-size:0.73rem; color:var(--text-muted);">Pemantauan Panel Distribusi Lantai 1 - 4</span>
+        </div>
+        <div class="chart-wrap" style="height:210px;">
+          <canvas id="floorLoadChart"></canvas>
+        </div>
+      </div>
+
+      <div style="background:#fff; border:1px solid var(--border); border-radius:11px; padding:14px; margin-bottom:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <strong style="font-size:0.9rem;">Kendali Relay &amp; Sensor PIR Gedung 4 Lantai UBSI Bogor</strong>
+          <p style="font-size:0.77rem; color:var(--text-muted);" id="roomRoleHint">Ubah status Sensor PIR atau Jadwal Operasional untuk menguji pemutusan beban otomatis per ruangan.</p>
+        </div>
+        <div class="filter-group">
+          <button class="btn btn-primary" id="btn-pagi" onclick="setShift('pagi')">Pagi (08:00-12:00)</button>
+          <button class="btn btn-outline" id="btn-siang" onclick="setShift('siang')">Siang (13:00-17:00)</button>
+          <button class="btn btn-outline" id="btn-malam" onclick="setShift('malam')">Sore/Malam (18:00-21:00)</button>
+          <button class="btn btn-outline" id="btn-kosong" onclick="setShift('kosong')">Luar Jam Kuliah (22:00)</button>
+        </div>
+      </div>
+
+      <div class="filter-floor-group" style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px;">
+        <button class="btn btn-dark" id="fl-all" onclick="setFloorFilter('all')">Semua Lantai (1-4)</button>
+        <button class="btn btn-outline" id="fl-1" onclick="setFloorFilter(1)">Lantai 1 (Admin, Dosen, Mushola, Penunjang)</button>
+        <button class="btn btn-outline" id="fl-2" onclick="setFloorFilter(2)">Lantai 2 (Lab Komputer, UKS, Student Corner)</button>
+        <button class="btn btn-outline" id="fl-3" onclick="setFloorFilter(3)">Lantai 3 (Ruang Kuliah 301-306)</button>
+        <button class="btn btn-outline" id="fl-4" onclick="setFloorFilter(4)">Lantai 4 (Aula Utama)</button>
+      </div>
+
+      <div class="grid-rooms" id="roomsContainer"></div>
+    </div>
+
+    <!-- =========================================================================
+         HALAMAN 3 (AUDIT - PIMPINAN/GREENMETRIC & SUPER ADMIN): BIAYA & EMISI
+         ========================================================================= -->
+    <div id="page-impact" class="page-section">
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-label">Pengeluaran Sebelum (100% PLN / Minggu)</div>
+          <div class="card-val" style="color:#475569;" id="wkBeforeCost">Rp 342.451,69</div>
+          <div class="card-sub">237,04 kWh dalam 7 hari</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Pengeluaran Sesudah (EBT + PLN / Minggu)</div>
+          <div class="card-val" style="color:var(--primary);" id="wkAfterCost">Rp 89.224,67</div>
+          <div class="card-sub">Sisa beli PLN 61,76 kWh</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Efisiensi Pengeluaran (Mingguan)</div>
+          <div class="card-val" style="color:var(--text-main);" id="wkSavedCost">Rp 253.227,02</div>
+          <div class="card-sub" id="yrSavedSub">Proyeksi hemat Rp 1,08 Juta / bulan</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Reduksi Emisi Karbon (CO2)</div>
+          <div class="card-val" style="color:var(--primary-dark);" id="wkCo2Saved">148,99 kg</div>
+          <div class="card-sub">Indikator UI GreenMetric Kampus</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title"><span>Grafik 1: Perbandingan Biaya Mingguan (Sebelum PLN vs Sesudah EBT)</span></div>
+          <div class="chart-wrap">
+            <canvas id="weeklyCompareChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>Grafik 2: Proporsi Bauran Energi Mingguan (EBT vs Sisa PLN)</span></div>
+          <div class="chart-wrap">
+            <canvas id="energyMixChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Rekapitulasi Audit Energi &amp; Pengeluaran 7 Hari (PLN vs PLTS EBT)</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hari</th>
+                <th>Cuaca</th>
+                <th>Baseline PLN</th>
+                <th>Pasokan PLTS EBT</th>
+                <th>Sisa Beli PLN</th>
+                <th>Biaya Sebelum</th>
+                <th>Biaya Sesudah</th>
+                <th>Penghematan (Rp)</th>
+              </tr>
+            </thead>
+            <tbody id="dummyWeeklyTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         HALAMAN 4 (TEKNIS - SARPRAS & SUPER ADMIN): PROTEKSI SUHU & BOT WA
+         ========================================================================= -->
+    <div id="page-safety" class="page-section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title"><span>Simulasi Proteksi Suhu Inverter &amp; Panel (Sensor DS18B20)</span></div>
+          <div style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
+            <label for="tempSlider" style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700; margin-bottom:8px; gap:8px;">
+              <span>Suhu Titik Panel / Inverter Atap Lt. 4:</span>
+              <span id="tempDisplay" style="color:var(--primary);">41,00 C (AMAN)</span>
+            </label>
+            <input type="range" id="tempSlider" min="28" max="55" step="0.5" value="41.0" style="width:100%; accent-color:var(--danger);" />
+            <div id="safetyPresetBtns" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+              <button class="btn btn-primary" onclick="setTempPreset(38)">1. Normal (38 C)</button>
+              <button class="btn btn-solar" onclick="setTempPreset(46.5)">2. Peringatan Dini (46,5 C)</button>
+              <button class="btn btn-danger" onclick="setTempPreset(51.5)">3. Bahaya / Trip Proteksi (51,5 C)</button>
+            </div>
+          </div>
+          <div id="safetyStatusBox" style="padding:12px; border-radius:8px; background:var(--primary-soft); border-left:4px solid var(--primary); font-size:0.81rem; margin-bottom:12px;">
+            <strong>[STATUS NORMAL]</strong> Suhu titik panel berada di 41,00 C (di bawah ambang batas 45 C).
+          </div>
+
+          <div class="section-title" style="margin-top:8px;"><span>Riwayat Disposisi Otomatis ke Pihak Terkait</span></div>
+          <div id="waDispatchLogPage" style="font-size:0.78rem; color:var(--text-muted); max-height:160px; overflow-y:auto;">
+            Sistem siap mengirimkan notifikasi otomatis maupun hasil konsultasi bot WhatsApp ke pihak terkait.
+          </div>
+        </div>
+
+        <div class="card" style="background:#f8fafc;">
+          <div class="section-title"><span>Simulasi WhatsApp Gateway &amp; Chatbot Otomatis</span></div>
+          <div class="phone-frame">
+            <div class="phone-notch">SI-ENERGI WhatsApp Gateway - Auto-Responder</div>
+            <div class="wa-top">
+              <div class="wa-avatar">SE</div>
+              <div>
+                <div style="font-weight:700; font-size:0.84rem;">Bot SI-ENERGI (UBSI Bogor)</div>
+                <div style="font-size:0.68rem; opacity:0.88;">Otomatisasi Analisis &amp; Eskalasi Pihak Terkait</div>
+              </div>
+            </div>
+            <div class="wa-chat-area" id="waChatFeed">
+              <div class="wa-msg incoming">
+                <strong>[BOT SI-ENERGI ONLINE]</strong><br>
+                Pilih opsi diagnosa/tindakan di bawah untuk mendapatkan jawaban otomatis berdasarkan data log terbaru dan mengirimkannya ke pihak berwenang.
+                <div class="wa-msg-time">08:00 WIB</div>
+              </div>
+            </div>
+            <div class="wa-quick-options">
+              <button class="wa-chip-btn" onclick="triggerWaBotOption('tuning', 'Panel WA')">Setelan Ulang Alat (Sarpras)</button>
+              <button class="wa-chip-btn" onclick="triggerWaBotOption('upgrade', 'Panel WA')">Usulan Tambah Panel (Pimpinan)</button>
+              <button class="wa-chip-btn" onclick="triggerWaBotOption('sensor_check', 'Panel WA')">Audit Sensor PIR &amp; Suhu</button>
+              <button class="wa-chip-btn" onclick="triggerWaBotOption('schedule_policy', 'Panel WA')">Update Jadwal (Super Admin)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         HALAMAN 5 (SPK): SISTEM PENUNJANG KEPUTUSAN BERBASIS REKAP LOG
+         ========================================================================= -->
+    <div id="page-dss" class="page-section">
+      <div class="grid-4">
+        <div class="card" style="border-top:3px solid var(--slate-accent);">
+          <div class="card-label">Konsumsi Historis (Sebelum)</div>
+          <div class="card-val" id="dssPrevWatt">6.840 W</div>
+          <div class="card-sub">Baseline beban puncak gedung 4 lantai</div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--primary);">
+          <div class="card-label">Konsumsi Aktual (Log Sekarang)</div>
+          <div class="card-val" style="color:var(--primary);" id="dssCurrWatt">3.370 W</div>
+          <div class="card-sub" id="dssDeltaSub">Efisiensi beban 50,7% dari baseline</div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--solar);">
+          <div class="card-label">Rasio Kemandirian EBT (PLTS)</div>
+          <div class="card-val" style="color:var(--solar);" id="dssSolarRatio">74,8%</div>
+          <div class="card-sub" id="dssSolarSub">Suplai PLTS vs beban gedung saat ini</div>
+        </div>
+        <div class="card" style="border-top:3px solid #0f172a;">
+          <div class="card-label">Status Rekomendasi SPK</div>
+          <div class="card-val" style="font-size:1.05rem;" id="dssActionCount">3 Rekomendasi Aktif</div>
+          <div class="card-sub">Berdasarkan analisis log real-time</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">
+            <span>Analisis &amp; Rekomendasi Tindakan (Berdasarkan Otoritas Peran)</span>
+            <button class="btn btn-outline" style="padding:4px 9px; font-size:0.73rem;" onclick="renderDecisionSupport()">Perbarui Analisis Log</button>
+          </div>
+          <div id="dssRecommendationsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>Grafik Perbandingan Log Sebelum vs Sekarang &amp; Proyeksi Optimasi</span>
+          </div>
+          <div class="chart-wrap" style="height:260px;">
+            <canvas id="dssCompareChart"></canvas>
+          </div>
+          <div class="guide-block" style="margin-top:12px; margin-bottom:0;">
+            <h4>Matriks Kewenangan Eksekusi Keputusan</h4>
+            <ul>
+              <li><strong>Teknisi Sarpras:</strong> Penyesuaian sensitivitas PIR, *eco-mode* suhu AC, penyeimbangan beban fasa, dan kalibrasi batas proteksi inverter.</li>
+              <li><strong>Pimpinan &amp; Tim GreenMetric:</strong> Persetujuan belanja modal (*CAPEX*) penambahan kapasitas modul PLTS atau baterai penyimpan daya.</li>
+              <li><strong>Super Admin:</strong> Penetapan kebijakan jadwal ruangan otomatis dan penerbitan instruksi operasional kampus.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         HALAMAN 6 (KHUSUS SUPER ADMIN): MANAJEMEN USER & INFO PUBLIK
+         ========================================================================= -->
+    <div id="page-admin" class="page-section">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="section-title"><span>Publikasi Pengumuman / Peringatan ke Portal Publik</span></div>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+            Pesan akan tampil pada bilah pengumuman kampus serta Papan Pemberitahuan &amp; Peringatan di halaman Dosen &amp; Mahasiswa.
+          </p>
+          <div style="margin-bottom:8px;">
+            <label style="font-size:0.75rem; font-weight:700;">Kategori Pesan</label>
+            <select id="adminNoticeType" class="input-field">
+              <option value="info">Informasi / Himbauan Hemat Energi</option>
+              <option value="warn">Peringatan Pemeliharaan / Cuaca Mendung</option>
+              <option value="danger">Peringatan Penting Keselamatan &amp; Distribusi Energi</option>
+            </select>
+          </div>
+          <textarea id="adminAnnounceInput" rows="3" class="input-field" placeholder="Tulis pesan pemberitahuan atau peringatan baru..."></textarea>
+          <button class="btn btn-primary" style="margin-top:10px;" onclick="publishAnnouncement()">Publikasikan ke Portal Publik</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>Tambah Pengguna / Akun Pengelola Baru</span></div>
+          <form onsubmit="addNewUser(event)">
+            <div class="form-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+              <div>
+                <label style="font-size:0.75rem; font-weight:700;">Nama Lengkap</label>
+                <input type="text" id="newUserName" class="input-field" placeholder="Contoh: Budi Santoso" required />
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700;">Peran (Role)</label>
+                <select id="newUserRole" class="input-field">
+                  <option value="sarpras">Teknisi Sarpras (Teknis)</option>
+                  <option value="pimpinan">Pimpinan / GreenMetric (Audit)</option>
+                  <option value="superadmin">Super Admin (Semua Akses)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+              <div>
+                <label style="font-size:0.75rem; font-weight:700;">Username / Email</label>
+                <input type="email" id="newUserEmail" class="input-field" placeholder="nama@ubsi.ac.id" required />
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700;">Password</label>
+                <input type="text" id="newUserPass" class="input-field" placeholder="Minimal 6 karakter" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-dark">Tambah Akun Pengguna</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Daftar Akun Pengelola Terdaftar</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Pengguna</th>
+                <th>Email / Username</th>
+                <th>Password</th>
+                <th>Peran / Hak Akses</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER DIAM DI BAWAH ================= -->
+  <footer>
+    <div>&copy; 2026 SI-ENERGI oleh Nico | <a href="#" onclick="openModal('helpModal'); return false;" style="color:var(--primary); font-weight:700;">Panduan &amp; Chatbot WA</a></div>
+    <span class="footer-note">Catatan: Aplikasi ini merupakan purwarupa simulasi monitoring energi PLTS vs PLN untuk Gedung 4 Lantai UBSI Bogor.</span>
+  </footer>
+
+<script>
+  const FIREBASE_URL = "https://si-energi-nico-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const TARIF = 1444.70;
+  const EMISI_FAKTOR = 0.85;
+  const LUAS_PANEL = 18;
+  const EFISIENSI_SISTEM = 0.18 * 0.95;
+  const DURASI_OPERASIONAL = 6;
+
+  let managedUsers = [
+    { name: 'Nico (Super Admin)', email: 'admin@ubsi.ac.id',    pass: 'admin123',    role: 'superadmin', unit: 'Administrator Sistem UBSI Bogor' },
+    { name: 'Teknisi Sarpras',    email: 'sarpras@ubsi.ac.id',  pass: 'sarpras123',  role: 'sarpras',    unit: 'Divisi Sarana & Prasarana Lt. 1' },
+    { name: 'Pimpinan Kampus',    email: 'pimpinan@ubsi.ac.id', pass: 'pimpinan123', role: 'pimpinan',   unit: 'Manajemen & Tim GreenMetric' }
+  ];
+
+  let activeUser = null;
+  let currentShift = 'pagi';
+  let currentFloorFilter = 'all';
+  let lastTempState = 'normal';
+  let streamTimer = null;
+  let currentLogs = [];
+  let waDispatchHistory = [];
+
+  let publicNotices = [
+    {
+      type: 'info',
+      title: 'Suplai Energi Surya (PLTS Atap Lt. 4) Beroperasi Normal',
+      body: 'Sistem hybrid PLTS dan PLN berjalan stabil untuk melayani kegiatan perkuliahan dan administrasi Lantai 1 hingga Lantai 4.',
+      time: ''
+    },
+    {
+      type: 'info',
+      title: 'Himbauan Efisiensi Energi Ruang Kuliah & Laboratorium',
+      body: 'Dosen & mahasiswa dimohon memastikan proyektor, komputer Lab Lt. 2, dan perangkat kelas Ruang 301-306 dimatikan setelah sesi perkuliahan berakhir.',
+      time: ''
+    },
+    {
+      type: 'warn',
+      title: 'Otomatisasi Sensor Gerak (PIR) & Jadwal Aktif',
+      body: 'Ruangan di luar jadwal kuliah yang terdeteksi kosong selama >15 menit akan diputus otomatis oleh sistem kontrol energi untuk mencegah pemborosan.',
+      time: ''
+    }
+  ];
+
+  const rooms = [
+    { id: 'L1-ADM', floor: 1, name: 'Lt. 1 - Ruang Admin & Front Office',   lampWatt: 180, acWatt: 600, occupied: true,  scheduled: true },
+    { id: 'L1-DSN', floor: 1, name: 'Lt. 1 - Ruang Staf & Dosen',           lampWatt: 200, acWatt: 650, occupied: true,  scheduled: true },
+    { id: 'L1-MSH', floor: 1, name: 'Lt. 1 - Mushola & Tempat Wudhu',       lampWatt: 120, acWatt: 0,   occupied: true,  scheduled: true },
+    { id: 'L1-PNJ', floor: 1, name: 'Lt. 1 - Kamar Mandi, Gudang & R. OB',  lampWatt: 150, acWatt: 0,   occupied: false, scheduled: true },
+
+    { id: 'L2-LAB', floor: 2, name: 'Lt. 2 - Ruang Lab Komputer (Aktif)',   lampWatt: 250, acWatt: 900, occupied: true,  scheduled: true },
+    { id: 'L2-UKS', floor: 2, name: 'Lt. 2 - Ruang UKS & Kesehatan',        lampWatt: 80,  acWatt: 350, occupied: false, scheduled: false },
+    { id: 'L2-STC', floor: 2, name: 'Lt. 2 - Student Corner',               lampWatt: 150, acWatt: 450, occupied: true,  scheduled: true },
+
+    { id: '301',    floor: 3, name: 'Lt. 3 - Ruang Kuliah 301',             lampWatt: 180, acWatt: 600, occupied: true,  scheduled: true },
+    { id: '302',    floor: 3, name: 'Lt. 3 - Ruang Kuliah 302',             lampWatt: 180, acWatt: 600, occupied: true,  scheduled: true },
+    { id: '303',    floor: 3, name: 'Lt. 3 - Ruang Kuliah 303',             lampWatt: 180, acWatt: 600, occupied: false, scheduled: false },
+    { id: '304',    floor: 3, name: 'Lt. 3 - Ruang Kuliah 304',             lampWatt: 180, acWatt: 600, occupied: true,  scheduled: true },
+    { id: '305',    floor: 3, name: 'Lt. 3 - Ruang Kuliah 305',             lampWatt: 180, acWatt: 600, occupied: false, scheduled: false },
+    { id: '306',    floor: 3, name: 'Lt. 3 - Ruang Kuliah 306',             lampWatt: 180, acWatt: 600, occupied: false, scheduled: false },
+
+    { id: 'L4-AUL', floor: 4, name: 'Lt. 4 - Aula Utama Kampus',            lampWatt: 450, acWatt: 1500, occupied: false, scheduled: false }
+  ];
+
+  const shiftSchedules = {
+    pagi: {
+      sched: { 'L1-ADM':true, 'L1-DSN':true, 'L1-MSH':true, 'L1-PNJ':true, 'L2-LAB':true, 'L2-UKS':false, 'L2-STC':true, '301':true, '302':true, '303':false, '304':true, '305':false, '306':false, 'L4-AUL':false },
+      occ:   { 'L1-ADM':true, 'L1-DSN':true, 'L1-MSH':true, 'L1-PNJ':false,'L2-LAB':true, 'L2-UKS':false, 'L2-STC':true, '301':true, '302':true, '303':false, '304':true, '305':false, '306':false, 'L4-AUL':false }
+    },
+    siang: {
+      sched: { 'L1-ADM':true, 'L1-DSN':true, 'L1-MSH':true, 'L1-PNJ':true, 'L2-LAB':true, 'L2-UKS':true,  'L2-STC':true, '301':false,'302':true, '303':true,  '304':true, '305':true,  '306':false, 'L4-AUL':true },
+      occ:   { 'L1-ADM':true, 'L1-DSN':true, 'L1-MSH':true, 'L1-PNJ':true, 'L2-LAB':true, 'L2-UKS':false, 'L2-STC':true, '301':false,'302':true, '303':true,  '304':true, '305':true,  '306':false, 'L4-AUL':true }
+    },
+    malam: {
+      sched: { 'L1-ADM':true, 'L1-DSN':true, 'L1-MSH':true, 'L1-PNJ':true, 'L2-LAB':true, 'L2-UKS':false, 'L2-STC':false,'301':true, '302':true, '303':false, '304':false,'305':true,  '306':true,  'L4-AUL':false },
+      occ:   { 'L1-ADM':true, 'L1-DSN':true, 'L1-MSH':true, 'L1-PNJ':false,'L2-LAB':true, 'L2-UKS':false, 'L2-STC':false,'301':true, '302':true, '303':false, '304':false,'305':true,  '306':true,  'L4-AUL':false }
+    },
+    kosong: {
+      sched: { 'L1-ADM':false,'L1-DSN':false,'L1-MSH':false,'L1-PNJ':false,'L2-LAB':false,'L2-UKS':false, 'L2-STC':false,'301':false,'302':false,'303':false, '304':false,'305':false, '306':false, 'L4-AUL':false },
+      occ:   { 'L1-ADM':false,'L1-DSN':false,'L1-MSH':false,'L1-PNJ':false,'L2-LAB':false,'L2-UKS':false, 'L2-STC':false,'301':false,'302':false,'303':false, '304':false,'305':false, '306':false, 'L4-AUL':false }
+    }
+  };
+
+  const dummyWeekly = [
+    { day: 'Senin',  weather: 'Cerah (880 W/m2)',   beforeKwh: 36.80, pltsKwh: 13.54, afterKwh: 22.10 },
+    { day: 'Selasa', weather: 'Berawan (620 W/m2)', beforeKwh: 36.80, pltsKwh: 9.54,  afterKwh: 23.40 },
+    { day: 'Rabu',   weather: 'Terik (940 W/m2)',   beforeKwh: 36.80, pltsKwh: 14.46, afterKwh: 21.80 },
+    { day: 'Kamis',  weather: 'Cerah (850 W/m2)',   beforeKwh: 36.80, pltsKwh: 13.08, afterKwh: 22.00 },
+    { day: 'Jumat',  weather: 'Berawan (580 W/m2)', beforeKwh: 36.80, pltsKwh: 8.92,  afterKwh: 20.50 },
+    { day: 'Sabtu',  weather: 'Terik (910 W/m2)',   beforeKwh: 32.40, pltsKwh: 14.00, afterKwh: 19.20 },
+    { day: 'Minggu', weather: 'Cerah (820 W/m2)',   beforeKwh: 20.64, pltsKwh: 12.62, afterKwh: 8.92  }
+  ];
+
+  const fmtNum = (n) => n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtRp = (n) => 'Rp ' + n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function getRealTimeDateTime(offsetSeconds = 0) {
+    const d = new Date(Date.now() + offsetSeconds * 1000);
+    const pad = (x) => String(x).padStart(2, '0');
+    const tgl = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    const jam = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    return `${tgl} ${jam} WIB`;
+  }
+
+  function updateLiveClocks() {
+    const nowFull = getRealTimeDateTime();
+    const badge = document.getElementById('liveClockBadge');
+    if (badge) badge.textContent = `Waktu Sistem: ${nowFull}`;
+    const pubUpd = document.getElementById('pubLastUpdate');
+    if (pubUpd) pubUpd.textContent = nowFull;
+  }
+
+  function openModal(id) {
+    if (id === 'loginModal') renderLoginAccounts();
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function toggleMobileNav() { document.getElementById('navLinks').classList.toggle('open'); }
+
+  function openPage(pageId, btn) {
+    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    if (btn) btn.classList.add('active');
+    document.getElementById('navLinks').classList.remove('open');
+    if (pageId === 'page-dss') renderDecisionSupport();
+  }
+
+  // ================= LOGIN & PEMBAGIAN HALAMAN PER PERAN =================
+  function renderLoginAccounts() {
+    document.getElementById('loginAccountList').innerHTML = managedUsers.map(u => {
+      const labelRole = u.role === 'superadmin'
+        ? 'Super Admin (Semua Akses Teknis, Audit, SPK & User)'
+        : (u.role === 'sarpras' ? 'Teknisi Sarpras (Teknis, Kendali Ruang & SPK Alat)' : 'Pimpinan / GreenMetric (Audit & SPK Investasi)');
+      return `
+        <div class="cred-row">
+          <div>
+            <strong>${labelRole}</strong><br>
+            User: <code>${u.email}</code> | Pass: <code>${u.pass}</code>
+          </div>
+          <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.73rem;" onclick="quickFillLogin('${u.email}', '${u.pass}')">Pakai</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function quickFillLogin(email, pass) {
+    document.getElementById('loginEmail').value = email;
+    document.getElementById('loginPass').value = pass;
+    const found = managedUsers.find(u => u.email === email && u.pass === pass);
+    if (found) { closeModal('loginModal'); applyRoleSession(found); }
+  }
+
+  function handleLoginSubmit(e) {
+    e.preventDefault();
+    const em = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const pw = document.getElementById('loginPass').value.trim();
+    const found = managedUsers.find(u => u.email.toLowerCase() === em && u.pass === pw);
+    if (found) {
+      document.getElementById('loginErr').style.display = 'none';
+      closeModal('loginModal');
+      applyRoleSession(found);
+    } else {
+      document.getElementById('loginErr').style.display = 'block';
+    }
+  }
+
+  function logoutToPublic() { applyRoleSession(null); }
+
+  function applyRoleSession(userObj) {
+    activeUser = userObj;
+    const role = userObj ? userObj.role : 'public';
+
+    document.getElementById('btnShowLogin').style.display = userObj ? 'none' : 'inline-block';
+    document.getElementById('btnDoLogout').style.display = userObj ? 'inline-block' : 'none';
+
+    document.getElementById('navPublicBtn').style.display = (role === 'public' || role === 'superadmin') ? 'inline-block' : 'none';
+    document.getElementById('navFlowBtn').style.display   = (role === 'sarpras' || role === 'superadmin') ? 'inline-block' : 'none';
+    document.getElementById('navRoomsBtn').style.display  = (role === 'sarpras' || role === 'superadmin') ? 'inline-block' : 'none';
+    document.getElementById('navSafetyBtn').style.display = (role === 'sarpras' || role === 'superadmin') ? 'inline-block' : 'none';
+    document.getElementById('navImpactBtn').style.display = (role === 'pimpinan' || role === 'superadmin') ? 'inline-block' : 'none';
+    document.getElementById('navDssBtn').style.display    = (role !== 'public') ? 'inline-block' : 'none';
+    document.getElementById('navAdminBtn').style.display  = (role === 'superadmin') ? 'inline-block' : 'none';
+
+    const actions = document.getElementById('toolbarActions');
+    const note = document.getElementById('roleAccessNote');
+
+    const exportControlsHtml = `
+      <select id="exportPeriodSelect" class="select-period" title="Pilih Periode Laporan Excel">
+        <option value="harian">Periode: Harian (Log Real-Time)</option>
+        <option value="mingguan" selected>Periode: Mingguan (7 Hari)</option>
+        <option value="bulanan">Periode: Bulanan (30 Hari)</option>
+      </select>
+    `;
+
+    if (role === 'superadmin') {
+      document.getElementById('navProfileName').textContent = userObj.name;
+      document.getElementById('profAvatar').textContent = 'SA';
+      document.getElementById('profName').textContent = userObj.name;
+      document.getElementById('profRoleBadge').textContent = 'Peran: Super Admin (Semua Halaman)';
+      document.getElementById('profEmail').textContent = userObj.email;
+      document.getElementById('profUnit').textContent = userObj.unit;
+      document.getElementById('profPerm').textContent = 'Akses penuh seluruh halaman teknis, audit biaya, penunjang keputusan (SPK), manajemen user, dan publikasi.';
+
+      note.innerHTML = '<strong>Mode Super Admin:</strong> Akses penuh ke seluruh modul teknis Lantai 1-4, audit anggaran, penunjang keputusan (SPK), dan manajemen user.';
+      actions.innerHTML = `
+        <button class="btn btn-dark" id="btnStream" onclick="toggleLiveStream()">Mulai Streaming Arus</button>
+        <button class="btn btn-solar" onclick="fetchBogorSolar()">Sinkron Cuaca Bogor</button>
+        ${exportControlsHtml}
+        <button class="btn btn-primary" onclick="exportRoleExcel('superadmin')">Export Excel</button>
+      `;
+      openPage('page-flow', document.getElementById('navFlowBtn'));
+
+    } else if (role === 'sarpras') {
+      document.getElementById('navProfileName').textContent = userObj.name;
+      document.getElementById('profAvatar').textContent = 'TS';
+      document.getElementById('profName').textContent = userObj.name;
+      document.getElementById('profRoleBadge').textContent = 'Peran: Teknisi Sarpras (Modul Teknis)';
+      document.getElementById('profEmail').textContent = userObj.email;
+      document.getElementById('profUnit').textContent = userObj.unit;
+      document.getElementById('profPerm').textContent = 'Kendali teknis beban Lantai 1-4, telemetry arus & tegangan, proteksi suhu, & eksekusi penyesuaian alat SPK.';
+
+      note.innerHTML = '<strong>Mode Teknisi Sarpras (Operasional Teknis):</strong> Pemantauan arus/tegangan, kendali relay Lantai 1-4, proteksi suhu, & penyesuaian teknis SPK.';
+      actions.innerHTML = `
+        <button class="btn btn-dark" id="btnStream" onclick="toggleLiveStream()">Mulai Streaming Arus</button>
+        <button class="btn btn-solar" onclick="fetchBogorSolar()">Sinkron Cuaca Bogor</button>
+        <button class="btn btn-primary" onclick="exportRoleExcel('sarpras_teknis')">Export Log Teknis (Excel)</button>
+      `;
+      openPage('page-flow', document.getElementById('navFlowBtn'));
+
+    } else if (role === 'pimpinan') {
+      document.getElementById('navProfileName').textContent = userObj.name;
+      document.getElementById('profAvatar').textContent = 'PK';
+      document.getElementById('profName').textContent = userObj.name;
+      document.getElementById('profRoleBadge').textContent = 'Peran: Pimpinan / Tim GreenMetric';
+      document.getElementById('profEmail').textContent = userObj.email;
+      document.getElementById('profUnit').textContent = userObj.unit;
+      document.getElementById('profPerm').textContent = 'Audit penghematan biaya PLN vs EBT, evaluasi UI GreenMetric (emisi CO2), & keputusan penambahan kapasitas alat.';
+
+      note.innerHTML = '<strong>Mode Pimpinan &amp; Tim GreenMetric:</strong> Evaluasi efisiensi biaya listrik, bauran energi terbarukan, & keputusan investasi penambahan alat.';
+      actions.innerHTML = `
+        ${exportControlsHtml}
+        <button class="btn btn-primary" onclick="exportRoleExcel('pimpinan')">Export Laporan Audit (Excel)</button>
+      `;
+      openPage('page-impact', document.getElementById('navImpactBtn'));
+
+    } else {
+      document.getElementById('navProfileName').textContent = 'Publik (Dosen/Mahasiswa)';
+      document.getElementById('profAvatar').textContent = 'DM';
+      document.getElementById('profName').textContent = 'Dosen & Mahasiswa (Akses Publik)';
+      document.getElementById('profRoleBadge').textContent = 'Peran: Publik (Tanpa Login)';
+      document.getElementById('profEmail').textContent = 'publik@ubsi.ac.id';
+      document.getElementById('profUnit').textContent = 'Kampus UBSI Bogor (Gedung 4 Lantai)';
+      document.getElementById('profPerm').textContent = 'Melihat pemberitahuan energi kampus, peringatan sistem, dan status ruangan Lantai 1-4.';
+
+      note.innerHTML = '<strong>Portal Informasi Publik (Dosen &amp; Mahasiswa):</strong> Menampilkan pemberitahuan energi kampus, peringatan keselamatan, dan status ruangan Lantai 1-4.';
+      actions.innerHTML = `
+        <span style="font-size:0.76rem; font-weight:700; color:var(--primary);" id="liveClockBadge">Waktu Sistem: ${getRealTimeDateTime()}</span>
+      `;
+      openPage('page-public', document.getElementById('navPublicBtn'));
+    }
+
+    renderAdminUsersTable();
+    renderPublicPortal();
+    renderDecisionSupport();
+    updateSystem(false);
+  }
+
+  // ================= SISTEM PENUNJANG KEPUTUSAN (SPK) BERBASIS LOG =================
+  const dssCompareChart = new Chart(document.getElementById('dssCompareChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Baseline Lama (Tanpa Otomasi)', 'Kondisi Log Sekarang (Saat Ini)', 'Target Setelah Optimasi SPK'],
+      datasets: [
+        { label: 'Beban Gedung (Watt)', data: [6840, 3370, 2750], backgroundColor: ['#94a3b8', '#0f766e', '#115e59'], borderRadius: 5 },
+        { label: 'Suplai PLTS Surya (Watt)', data: [0, 2616, 3690], backgroundColor: ['#cbd5e1', '#b45309', '#d97706'], borderRadius: 5 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: { y: { beginAtZero: true, title: { display: true, text: 'Daya (Watt)' } } }
+    }
+  });
+
+  function renderDecisionSupport() {
+    const role = activeUser ? activeUser.role : 'public';
+    const irr = parseFloat(document.getElementById('irrSlider').value) || 850;
+    const pltsWatt = Math.round(irr * LUAS_PANEL * EFISIENSI_SISTEM);
+    const currWatt = getActiveRoomWatt();
+    const prevBaselineWatt = rooms.reduce((acc, r) => acc + r.lampWatt + r.acWatt, 0);
+
+    // Identifikasi ruangan yang dijadwalkan tapi PIR kosong (pemborosan standby)
+    const standbyRooms = rooms.filter(r => r.scheduled && !r.occupied);
+    const standbyWatt = standbyRooms.reduce((acc, r) => acc + r.lampWatt, 0);
+
+    // Hitung rasio kemandirian PLTS & kebutuhan impor PLN
+    const plnDeficitWatt = Math.max(0, currWatt - pltsWatt);
+    const solarRatio = currWatt > 0 ? Math.min(100, (pltsWatt / currWatt) * 100) : 100;
+    const savedPct = prevBaselineWatt > 0 ? ((prevBaselineWatt - currWatt) / prevBaselineWatt) * 100 : 0;
+
+    document.getElementById('dssPrevWatt').textContent = `${prevBaselineWatt.toLocaleString('id-ID')} W`;
+    document.getElementById('dssCurrWatt').textContent = `${currWatt.toLocaleString('id-ID')} W`;
+    document.getElementById('dssDeltaSub').textContent = `Efisiensi beban ${fmtNum(savedPct)}% dibanding kondisi tanpa otomasi`;
+    document.getElementById('dssSolarRatio').textContent = `${fmtNum(solarRatio)}%`;
+    document.getElementById('dssSolarSub').textContent = `PLTS ${pltsWatt} W vs Beban ${currWatt} W`;
+
+    // Bangun daftar rekomendasi dinamis berdasarkan data log
+    const recommendations = [];
+
+    // 1. Rekomendasi Penyesuaian Pengaturan Alat (Otoritas: Teknisi Sarpras)
+    if (standbyRooms.length > 0) {
+      const roomNames = standbyRooms.map(r => r.id).join(', ');
+      recommendations.push({
+        category: 'device-tune',
+        title: `Penyesuaian Pengaturan Relay PIR & Mode Siaga (${standbyRooms.length} Zona)`,
+        authority: 'Wewenang: Teknisi Sarpras',
+        authClass: 'sarpras',
+        desc: `Rekap log mendeteksi zona (${roomNames}) berstatus Terjadwal namun sensor PIR kosong dengan beban siaga ${standbyWatt} W. Disarankan mempercepat jeda mati otomatis relay PIR dari 15 menit menjadi 5 menit.`,
+        impact: `Potensi Hemat Tambahan: ${standbyWatt} W (${fmtNum((standbyWatt/1000)*DURASI_OPERASIONAL)} kWh/hari)`,
+        actionBtn: (role === 'sarpras' || role === 'superadmin')
+          ? `<button class="btn btn-primary" style="padding:5px 10px; font-size:0.74rem;" onclick="applyDssTuning()">Terapkan Penyesuaian Relay Sekarang</button>`
+          : `<span style="font-size:0.73rem; color:#64748b;">Menunggu eksekusi Teknisi Sarpras</span>`
+      });
+    } else {
+      recommendations.push({
+        category: 'device-tune',
+        title: 'Pengaturan Relay Sensor PIR & Penyeimbang Beban Optimal',
+        authority: 'Wewenang: Teknisi Sarpras',
+        authClass: 'sarpras',
+        desc: 'Seluruh zona yang kosong sudah terputus otomatis. Pertahankan kalibrasi ambang batas proteksi suhu inverter pada 45 C (peringatan) dan 50 C (trip otomatis).',
+        impact: 'Efisiensi perangkat lapangan berada pada level optimal (0 W beban siaga sia-sia).',
+        actionBtn: `<span class="pill pill-on">Pengaturan Alat Optimal</span>`
+      });
+    }
+
+    // 2. Rekomendasi Penambahan Alat / Kapasitas (Otoritas: Pimpinan & Tim GreenMetric)
+    if (plnDeficitWatt > 300) {
+      const extraPanelKw = Math.ceil((plnDeficitWatt / 1000) * 1.25 * 2) / 2; // kelipatan 0.5 kWp
+      const extraSavingsMonth = ((plnDeficitWatt / 1000) * DURASI_OPERASIONAL * 30 * TARIF);
+      recommendations.push({
+        category: 'hardware-add',
+        title: `Rekomendasi Penambahan Kapasitas Modul PLTS (+${fmtNum(extraPanelKw)} kWp) & Baterai`,
+        authority: 'Wewenang: Pimpinan & GreenMetric',
+        authClass: 'pimpinan',
+        desc: `Berdasarkan perbandingan log masuk PLTS (${pltsWatt} W) dan beban gedung (${currWatt} W), masih terjadi impor PLN sebesar ${plnDeficitWatt} W. Penambahan ${fmtNum(extraPanelKw)} kWp panel surya di atap Lantai 4 akan menutup defisit siang hari.`,
+        impact: `Proyeksi Tambahan Efisiensi Anggaran: ${fmtRp(extraSavingsMonth)} / bulan`,
+        actionBtn: (role === 'pimpinan' || role === 'superadmin')
+          ? `<button class="btn btn-solar" style="padding:5px 10px; font-size:0.74rem;" onclick="approveDssUpgrade(${extraPanelKw})">Setujui &amp; Kirim Disposisi Pengadaan via WA</button>`
+          : `<button class="btn btn-outline" style="padding:5px 10px; font-size:0.74rem;" onclick="escalateToPimpinan(${extraPanelKw})">Kirim Usulan ke Pimpinan via WA</button>`
+      });
+    } else {
+      recommendations.push({
+        category: 'hardware-add',
+        title: 'Rekomendasi Penambahan Penyimpanan Baterai Lithium (BESS 5 kWh)',
+        authority: 'Wewenang: Pimpinan & GreenMetric',
+        authClass: 'pimpinan',
+        desc: 'Produksi PLTS siang hari sudah mencukupi beban gedung. Disarankan penambahan unit baterai 5 kWh agar surplus daya siang hari dapat digunakan untuk sesi kuliah sore/malam (18:00-21:00).',
+        impact: 'Meningkatkan skor bauran energi terbarukan UI GreenMetric hingga >80%.',
+        actionBtn: `<button class="btn btn-outline" style="padding:5px 10px; font-size:0.74rem;" onclick="escalateToPimpinan(5)">Kirim Kajian ke Pimpinan via WA</button>`
+      });
+    }
+
+    // 3. Rekomendasi Tata Kelola Jadwal & Informasi (Otoritas: Super Admin)
+    recommendations.push({
+      category: 'device-tune',
+      title: 'Sinkronisasi Jadwal Akademik & Publikasi Himbauan Hemat Energi',
+      authority: 'Wewenang: Super Admin',
+      authClass: 'admin',
+      desc: 'Pastikan perubahan jadwal penggunaan Aula Lantai 4 dan Lab Komputer Lantai 2 diperbarui pada sistem agar penjadwalan relay otomatis selaras dengan aktivitas kampus.',
+      impact: 'Mencegah lonjakan beban puncak di atas 4.500 W pada jam pergantian kelas.',
+      actionBtn: (role === 'superadmin')
+        ? `<button class="btn btn-dark" style="padding:5px 10px; font-size:0.74rem;" onclick="openPage('page-admin', document.getElementById('navAdminBtn'))">Kelola Info &amp; Jadwal</button>`
+        : `<span style="font-size:0.73rem; color:#64748b;">Dikelola oleh Super Admin</span>`
+    });
+
+    document.getElementById('dssActionCount').textContent = `${recommendations.length} Rekomendasi Aktif`;
+
+    document.getElementById('dssRecommendationsList').innerHTML = recommendations.map(rec => `
+      <div class="dss-card ${rec.category}">
+        <div class="dss-header">
+          <strong style="font-size:0.87rem; color:var(--text-main);">${rec.title}</strong>
+          <span class="auth-badge ${rec.authClass}">${rec.authority}</span>
+        </div>
+        <p style="font-size:0.79rem; color:var(--text-muted);">${rec.desc}</p>
+        <div class="dss-metrics">
+          <span><strong>Dampak Terukur:</strong> ${rec.impact}</span>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          ${rec.actionBtn}
+        </div>
+      </div>
+    `).join('');
+
+    // Update Grafik SPK
+    const targetOptimizedWatt = Math.max(1200, currWatt - standbyWatt);
+    const targetSolarWatt = pltsWatt + Math.max(800, plnDeficitWatt);
+    dssCompareChart.data.datasets[0].data = [prevBaselineWatt, currWatt, targetOptimizedWatt];
+    dssCompareChart.data.datasets[1].data = [0, pltsWatt, targetSolarWatt];
+    dssCompareChart.update();
+  }
+
+  function applyDssTuning() {
+    rooms.forEach(r => {
+      if (r.scheduled && !r.occupied) r.scheduled = false;
+    });
+    updateSystem(true);
+    renderDecisionSupport();
+    recordWaDispatch('Teknisi Sarpras', 'Eksekusi penyesuaian relay otomatis SPK: Zona terjadwal tanpa okupansi PIR telah diputus untuk mencegah beban siaga.');
+    alert('Penyesuaian pengaturan relay berhasil diterapkan! Beban siaga pada ruangan kosong telah diputus otomatis.');
+  }
+
+  function escalateToPimpinan(val) {
+    recordWaDispatch('Pimpinan & Tim GreenMetric', `Usulan SPK penambahan kapasitas PLTS (+${val} kWp) dikirim berdasarkan analisis defisit log daya aktual.`);
+    alert('Usulan penambahan kapasitas perangkat telah dikirimkan ke WhatsApp Pimpinan & Tim GreenMetric!');
+  }
+
+  function approveDssUpgrade(val) {
+    recordWaDispatch('Super Admin & Bagian Pengadaan', `Persetujuan Pimpinan untuk kajian penambahan kapasitas PLTS (+${val} kWp) telah diteruskan untuk tindak lanjut.`);
+    alert('Persetujuan kajian penambahan kapasitas telah dicatat dan diteruskan ke pihak terkait!');
+  }
+
+  // ================= CHATBOT WHATSAPP OTOMATIS & DISPOSISI PIHAK TERKAIT =================
+  function recordWaDispatch(recipientRole, summaryMsg) {
+    const stamp = getRealTimeDateTime();
+    waDispatchHistory.unshift({ stamp, recipientRole, summaryMsg });
+    if (waDispatchHistory.length > 10) waDispatchHistory.pop();
+
+    const htmlList = waDispatchHistory.map(item => `
+      <div style="border-bottom:1px solid #e2e8f0; padding:6px 0;">
+        <div style="font-weight:700; color:#0f172a;">Tujuan: ${item.recipientRole} <span style="font-weight:400; color:#64748b;">(${item.stamp})</span></div>
+        <div>${item.summaryMsg}</div>
+      </div>
+    `).join('');
+
+    const elModal = document.getElementById('waDispatchLogModal');
+    const elPage = document.getElementById('waDispatchLogPage');
+    if (elModal) elModal.innerHTML = htmlList;
+    if (elPage) elPage.innerHTML = htmlList;
+  }
+
+  function triggerWaBotOption(optionKey, sourceLabel) {
+    const nowTime = getRealTimeDateTime();
+    const irr = parseFloat(document.getElementById('irrSlider').value) || 850;
+    const pltsW = Math.round(irr * LUAS_PANEL * EFISIENSI_SISTEM);
+    const loadW = getActiveRoomWatt();
+    const temp = parseFloat(document.getElementById('tempSlider').value) || 41.0;
+    const standbyCount = rooms.filter(r => r.scheduled && !r.occupied).length;
+
+    let userQuestion = '';
+    let botReply = '';
+    let targetAuthority = '';
+    let dispatchSummary = '';
+
+    if (optionKey === 'tuning') {
+      userQuestion = '1. Analisa penyesuaian pengaturan alat berdasarkan log saat ini.';
+      targetAuthority = 'Teknisi Sarpras (Divisi Sarpras Lt. 1)';
+      botReply = `<strong>[BOT AUTO-ANALISIS SPK]</strong><br>Terdeteksi <strong>${standbyCount} ruangan</strong> dalam mode siaga jadwal tanpa penghuni. Rekomendasi: Percepat jeda mati sensor PIR ke 5 menit & atur AC ke 25 C.<br><em>Status: Laporan teknis otomatis dikirim ke ${targetAuthority}.</em>`;
+      dispatchSummary = `Rekomendasi kalibrasi timer PIR (5 menit) & eco-mode AC pada ${standbyCount} zona aktif.`;
+    } else if (optionKey === 'upgrade') {
+      const defisitW = Math.max(0, loadW - pltsW);
+      userQuestion = '2. Evaluasi kebutuhan penambahan kapasitas alat PLTS / Baterai.';
+      targetAuthority = 'Pimpinan Kampus & Tim GreenMetric';
+      botReply = `<strong>[BOT AUTO-AUDIT EBT]</strong><br>Beban gedung aktual <strong>${loadW} W</strong> vs suplai PLTS <strong>${pltsW} W</strong> (Impor PLN: <strong>${defisitW} W</strong>). Rekomendasi: Penambahan modul surya +2,0 kWp di atap Lt. 4.<br><em>Status: Kajian investasi diteruskan ke ${targetAuthority}.</em>`;
+      dispatchSummary = `Kajian penambahan modul PLTS (+2,0 kWp) untuk menutup impor PLN sebesar ${defisitW} W.`;
+    } else if (optionKey === 'sensor_check') {
+      userQuestion = '3. Cek kesehatan sensor arus, PIR, dan suhu inverter.';
+      targetAuthority = 'Teknisi Sarpras (Piket Operasional)';
+      botReply = `<strong>[BOT DIAGNOSTIK SENSOR]</strong><br>Sensor PZEM-004T: Online | Suhu Inverter Lt. 4: <strong>${fmtNum(temp)} C</strong> (${temp > 45 ? 'Waspada' : 'Normal'}) | 14 Node PIR Lantai 1-4: Sinkron.<br><em>Status: Log diagnostik dikirim ke ${targetAuthority}.</em>`;
+      dispatchSummary = `Hasil diagnostik sensor real-time: Suhu inverter ${fmtNum(temp)} C, seluruh node Lantai 1-4 terhubung.`;
+    } else {
+      userQuestion = '4. Usulkan pembaruan jadwal otomatis ruangan & pengumuman kampus.';
+      targetAuthority = 'Super Admin SI-ENERGI';
+      botReply = `<strong>[BOT TATA KELOLA SISTEM]</strong><br>Permintaan sinkronisasi jadwal penggunaan Aula Lt. 4 dan Lab Komputer Lt. 2 telah dicatat.<br><em>Status: Tiket perubahan jadwal diteruskan ke ${targetAuthority}.</em>`;
+      dispatchSummary = `Permohonan pembaruan jadwal otomatis kelas & pengumuman efisiensi energi kampus.`;
+    }
+
+    appendChatToAllWaBoxes(userQuestion, 'out', nowTime);
+    setTimeout(() => {
+      appendChatToAllWaBoxes(botReply, 'in', getRealTimeDateTime());
+      recordWaDispatch(targetAuthority, dispatchSummary);
+    }, 450);
+  }
+
+  function sendCustomWaHelp() {
+    const inp = document.getElementById('helpWaInput');
+    const msg = inp.value.trim();
+    if (!msg) return;
+    const nowTime = getRealTimeDateTime();
+    appendChatToAllWaBoxes(msg, 'out', nowTime);
+    inp.value = '';
+
+    setTimeout(() => {
+      const lower = msg.toLowerCase();
+      let targetAuthority = 'Teknisi Sarpras & Super Admin';
+      if (lower.includes('biaya') || lower.includes('anggaran') || lower.includes('tambah') || lower.includes('panel')) {
+        targetAuthority = 'Pimpinan & Tim GreenMetric';
+      } else if (lower.includes('jadwal') || lower.includes('user') || lower.includes('akun')) {
+        targetAuthority = 'Super Admin';
+      }
+
+      const reply = `<strong>[BOT OTOMATIS #SE-${Math.floor(100 + Math.random()*899)}]</strong><br>Pesan Anda <em>"${msg}"</em> telah diklasifikasikan dan diteruskan otomatis ke WhatsApp <strong>${targetAuthority}</strong> untuk ditindaklanjuti.`;
+      appendChatToAllWaBoxes(reply, 'in', getRealTimeDateTime());
+      recordWaDispatch(targetAuthority, `Pesan langsung pengguna: "${msg}"`);
+    }, 500);
+  }
+
+  function appendChatToAllWaBoxes(htmlText, dir, timeStr) {
+    const cls = dir === 'out' ? 'wa-msg' : 'wa-msg incoming';
+    const bubble = `<div class="${cls}">${htmlText}<div class="wa-msg-time">${timeStr}</div></div>`;
+    ['helpWaChat', 'waChatFeed'].forEach(id => {
+      const box = document.getElementById(id);
+      if (box) {
+        box.innerHTML += bubble;
+        box.scrollTop = box.scrollHeight;
+      }
+    });
+  }
+
+  // ================= RENDER PORTAL PUBLIK (PEMBERITAHUAN & PERINGATAN) =================
+  function renderPublicPortal() {
+    const temp = parseFloat(document.getElementById('tempSlider').value) || 41.0;
+    const activeCount = rooms.filter(r => !(!r.scheduled && !r.occupied)).length;
+
+    document.getElementById('pubActiveRooms').textContent = `${activeCount} Zona Aktif`;
+    document.getElementById('pubLastUpdate').textContent = getRealTimeDateTime();
+
+    const alertVal = document.getElementById('pubAlertStatus');
+    const alertSub = document.getElementById('pubAlertSub');
+    if (temp >= 50) {
+      alertVal.style.color = 'var(--danger)';
+      alertVal.textContent = 'PERINGATAN PROTEKSI';
+      alertSub.textContent = `Suhu panel atap Lt. 4 mencapai ${fmtNum(temp)} C (Proteksi aktif)`;
+    } else if (temp > 45) {
+      alertVal.style.color = 'var(--solar)';
+      alertVal.textContent = 'WASPADA SUHU PANEL';
+      alertSub.textContent = `Suhu panel ${fmtNum(temp)} C (Dalam pemantauan Sarpras)`;
+    } else {
+      alertVal.style.color = 'var(--primary-dark)';
+      alertVal.textContent = 'AMAN / NORMAL';
+      alertSub.textContent = `Suhu panel & distribusi listrik terkendali (${fmtNum(temp)} C)`;
+    }
+
+    const feedEl = document.getElementById('publicNoticeFeed');
+    const nowStr = getRealTimeDateTime();
+    feedEl.innerHTML = publicNotices.map(n => {
+      const cls = n.type === 'danger' ? 'notice-item danger' : (n.type === 'warn' ? 'notice-item warn' : 'notice-item');
+      const badgeTxt = n.type === 'danger' ? 'Peringatan Darurat' : (n.type === 'warn' ? 'Peringatan Sistem' : 'Pemberitahuan');
+      return `
+        <div class="${cls}">
+          <div class="notice-head">
+            <span class="notice-badge">${badgeTxt}</span>
+            <span style="font-size:0.7rem; color:var(--text-muted);">${n.time || nowStr}</span>
+          </div>
+          <div style="font-weight:700; font-size:0.86rem; margin-bottom:3px;">${n.title}</div>
+          <div style="font-size:0.79rem; color:var(--text-muted);">${n.body}</div>
+        </div>
+      `;
+    }).join('');
+
+    renderPublicRoomSummary();
+  }
+
+  function renderPublicRoomSummary() {
+    const sel = document.getElementById('pubFloorSelect');
+    const fl = sel ? sel.value : 'all';
+    const list = (fl === 'all') ? rooms : rooms.filter(r => String(r.floor) === String(fl));
+    const tbody = document.getElementById('publicRoomsTable');
+    if (!tbody) return;
+
+    tbody.innerHTML = list.map(r => {
+      const isAutoSaved = (!r.scheduled && !r.occupied);
+      let statusBadge = '<span class="pill pill-on">Digunakan (Aktif)</span>';
+      let noteTxt = 'Lampu & AC menyala sesuai jadwal/okupansi';
+      if (isAutoSaved) {
+        statusBadge = '<span class="pill pill-auto-off">Kosong (Mati Otomatis)</span>';
+        noteTxt = 'Suplai listrik diputus otomatis untuk hemat energi';
+      } else if (r.scheduled && !r.occupied) {
+        statusBadge = '<span class="pill pill-standby">Siaga Jadwal</span>';
+        noteTxt = 'Hanya penerangan dasar aktif (AC nonaktif)';
+      }
+      return `
+        <tr>
+          <td><strong>Lantai ${r.floor}</strong></td>
+          <td>${r.name}</td>
+          <td>${statusBadge}</td>
+          <td style="font-size:0.75rem; color:var(--text-muted);">${noteTxt}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // ================= SUPER ADMIN: PENGUMUMAN & USER MANAGEMENT =================
+  function publishAnnouncement() {
+    const txt = document.getElementById('adminAnnounceInput').value.trim();
+    const typeVal = document.getElementById('adminNoticeType').value;
+    if (!txt) return;
+
+    const nowStamp = getRealTimeDateTime();
+    document.getElementById('announcementText').textContent = txt;
+    document.getElementById('announcementMeta').textContent = `Oleh: ${activeUser ? activeUser.name : 'Super Admin'} | ${nowStamp}`;
+
+    const titleMap = {
+      info: 'Pemberitahuan Resmi Pengelola Kampus',
+      warn: 'Peringatan Operasional & Pemeliharaan Sistem',
+      danger: 'Peringatan Penting Keselamatan & Distribusi Energi'
+    };
+    publicNotices.unshift({ type: typeVal, title: titleMap[typeVal], body: txt, time: nowStamp });
+    if (publicNotices.length > 6) publicNotices.pop();
+
+    document.getElementById('adminAnnounceInput').value = '';
+    renderPublicPortal();
+    syncFirebasePut();
+    alert('Pemberitahuan/Peringatan berhasil dipublikasikan ke Portal Publik!');
+  }
+
+  function addNewUser(e) {
+    e.preventDefault();
+    const name = document.getElementById('newUserName').value.trim();
+    const role = document.getElementById('newUserRole').value;
+    const email = document.getElementById('newUserEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('newUserPass').value.trim();
+
+    if (managedUsers.some(u => u.email === email)) { alert('Email sudah terdaftar!'); return; }
+    const unitMap = { superadmin: 'Administrator Sistem', sarpras: 'Divisi Sarpras Lt. 1', pimpinan: 'Manajemen & GreenMetric' };
+    managedUsers.push({ name, email, pass, role, unit: unitMap[role] });
+    document.getElementById('newUserName').value = '';
+    document.getElementById('newUserEmail').value = '';
+    document.getElementById('newUserPass').value = '';
+    renderAdminUsersTable();
+    alert(`Akun ${name} berhasil ditambahkan!`);
+  }
+
+  function deleteUser(email) {
+    if (email === 'admin@ubsi.ac.id') return;
+    managedUsers = managedUsers.filter(u => u.email !== email);
+    renderAdminUsersTable();
+  }
+
+  function renderAdminUsersTable() {
+    const tbody = document.getElementById('adminUsersTable');
+    if (!tbody) return;
+    tbody.innerHTML = managedUsers.map(u => `
+      <tr>
+        <td><strong>${u.name}</strong></td>
+        <td><code>${u.email}</code></td>
+        <td><code>${u.pass}</code></td>
+        <td>${u.role.toUpperCase()}</td>
+        <td>${u.email === 'admin@ubsi.ac.id' ? '<span style="font-size:0.73rem; color:#64748b;">Utama</span>' : `<button class="btn btn-danger" style="padding:3px 8px; font-size:0.72rem;" onclick="deleteUser('${u.email}')">Hapus</button>`}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ================= INISIALISASI GRAFIK RESPONSIF =================
+  const currentStreamChart = new Chart(document.getElementById('currentStreamChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [
+        { label: 'Arus Masuk PLTS (A)', data: [], borderColor: '#b45309', backgroundColor: 'rgba(180, 83, 9, 0.12)', fill: true, tension: 0.35, borderWidth: 2.2 },
+        { label: 'Arus Masuk PLN (A)', data: [], borderColor: '#475569', backgroundColor: 'rgba(71, 85, 105, 0.08)', fill: true, tension: 0.3, borderWidth: 2 },
+        { label: 'Arus Keluar Gedung (A)', data: [], borderColor: '#0f766e', fill: false, borderDash: [5, 4], tension: 0.25, borderWidth: 2.3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 220 },
+      plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'Arus (A)' } },
+        x: { ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 5, font: { size: 10 } } }
+      }
+    }
+  });
+
+  const powerVoltChart = new Chart(document.getElementById('powerVoltChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [
+        { label: 'Daya PLTS (W)', data: [], borderColor: '#d97706', backgroundColor: 'rgba(217, 119, 6, 0.1)', fill: true, tension: 0.3, borderWidth: 2, yAxisID: 'y' },
+        { label: 'Total Beban Gedung (W)', data: [], borderColor: '#0f766e', fill: false, tension: 0.25, borderWidth: 2.2, yAxisID: 'y' },
+        { label: 'Tegangan Grid (V)', data: [], borderColor: '#1e293b', borderDash: [4, 4], fill: false, tension: 0.2, borderWidth: 1.8, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 220 },
+      plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        y: { beginAtZero: true, position: 'left', title: { display: true, text: 'Daya (Watt)' } },
+        y1: { min: 195, max: 245, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Tegangan (V)' } },
+        x: { ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 5, font: { size: 10 } } }
+      }
+    }
+  });
+
+  const floorLoadChart = new Chart(document.getElementById('floorLoadChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Lantai 1 (Admin & Dosen)', 'Lantai 2 (Lab Komp & UKS)', 'Lantai 3 (Kelas 301-306)', 'Lantai 4 (Aula Utama)'],
+      datasets: [
+        { label: 'Kapasitas Terpasang Maksimal (W)', data: [1900, 2180, 4680, 1950], backgroundColor: '#cbd5e1', borderRadius: 4 },
+        { label: 'Beban Aktif Terukur Saat Ini (W)', data: [1750, 1750, 2340, 0], backgroundColor: '#0f766e', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'Daya (Watt)' } },
+        x: { ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+
+  const weeklyCompareChart = new Chart(document.getElementById('weeklyCompareChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: dummyWeekly.map(d => d.day),
+      datasets: [
+        { label: 'Sebelum EBT (100% PLN - Rp)', data: dummyWeekly.map(d => Math.round(d.beforeKwh * TARIF)), backgroundColor: '#94a3b8', borderRadius: 4 },
+        { label: 'Sesudah EBT + IoT (Rp)', data: dummyWeekly.map(d => Math.round(Math.max(0, d.afterKwh - d.pltsKwh) * TARIF)), backgroundColor: '#0f766e', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: { y: { beginAtZero: true, title: { display: true, text: 'Biaya (Rupiah)' } } }
+    }
+  });
+
+  const energyMixChart = new Chart(document.getElementById('energyMixChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Pasokan PLTS Surya EBT (kWh)', 'Sisa Impor Grid PLN (kWh)', 'Penghematan Otomatisasi IoT (kWh)'],
+      datasets: [{
+        data: [86.16, 61.76, 89.12],
+        backgroundColor: ['#b45309', '#475569', '#0f766e'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+    }
+  });
+
+  function getActiveRoomWatt() {
+    let total = 0;
+    const floorActive = [0, 0, 0, 0];
+    const floorMax = [0, 0, 0, 0];
+
+    rooms.forEach(r => {
+      const fullW = r.lampWatt + r.acWatt;
+      const isAutoSaved = (!r.scheduled && !r.occupied);
+      const actW = isAutoSaved ? 0 : (r.occupied ? fullW : r.lampWatt);
+      total += actW;
+      floorMax[r.floor - 1] += fullW;
+      floorActive[r.floor - 1] += actW;
+    });
+
+    floorLoadChart.data.datasets[0].data = floorMax;
+    floorLoadChart.data.datasets[1].data = floorActive;
+    floorLoadChart.update();
+
+    return total;
+  }
+
+  function recordCurrentFlow(irrVal, pltsWatt, loadWatt, customDateTimeStr = null) {
+    const fullDateTime = customDateTimeStr || getRealTimeDateTime();
+    const shortTimeLabel = fullDateTime.split(' ')[1] || fullDateTime;
+    const baseVolt = parseFloat(document.getElementById('voltSlider').value) || 220.0;
+    const voltAc = Number((baseVolt + (Math.random() * 0.8 - 0.4)).toFixed(1));
+
+    const ampInPlts = pltsWatt / voltAc;
+    const ampOutLoad = loadWatt / voltAc;
+    const plnImportWatt = Math.max(0, loadWatt - pltsWatt);
+    const ampInPln = plnImportWatt / voltAc;
+    const netWatt = pltsWatt - loadWatt;
+    const ampNet = netWatt / voltAc;
+
+    const statusStr = netWatt >= 0 ? 'Surplus PLTS' : 'Impor PLN';
+
+    currentLogs.unshift({
+      tanggalWaktu: fullDateTime,
+      iradiasi: irrVal,
+      tegangan: voltAc,
+      ampInPlts: Number(ampInPlts.toFixed(2)), wattInPlts: Math.round(pltsWatt),
+      ampInPln: Number(ampInPln.toFixed(2)), wattInPln: Math.round(plnImportWatt),
+      ampOutLoad: Number(ampOutLoad.toFixed(2)), wattOutLoad: Math.round(loadWatt),
+      ampNet: Number(ampNet.toFixed(2)), status: statusStr
+    });
+    if (currentLogs.length > 60) currentLogs.pop();
+
+    document.getElementById('flowInPltsAmp').textContent = `${fmtNum(ampInPlts)} A`;
+    document.getElementById('flowInPltsSub').textContent = `Daya Masuk PLTS: ${Math.round(pltsWatt)} W (Panel Atap Lt. 4)`;
+    document.getElementById('flowInPlnAmp').textContent = `${fmtNum(ampInPln)} A`;
+    document.getElementById('flowInPlnSub').textContent = plnImportWatt > 0 ? `Backup Grid PLN: ${Math.round(plnImportWatt)} W` : `Backup Grid PLN: 0 W (PLTS Mencukupi)`;
+    document.getElementById('flowOutLoadAmp').textContent = `${fmtNum(ampOutLoad)} A`;
+    document.getElementById('flowOutLoadSub').textContent = `Total Konsumsi Gedung 4 Lantai: ${Math.round(loadWatt)} W`;
+
+    const sign = ampNet >= 0 ? '+' : '';
+    document.getElementById('flowNetAmp').textContent = `${fmtNum(voltAc)} V | ${sign}${fmtNum(ampNet)} A`;
+    document.getElementById('flowNetSub').textContent = netWatt >= 0 ? `Surplus +${Math.round(netWatt)} W (Cadangan Baterai)` : `Defisit ${Math.round(netWatt)} W (Ditopang PLN)`;
+
+    currentStreamChart.data.labels.push(shortTimeLabel);
+    currentStreamChart.data.datasets[0].data.push(Number(ampInPlts.toFixed(2)));
+    currentStreamChart.data.datasets[1].data.push(Number(ampInPln.toFixed(2)));
+    currentStreamChart.data.datasets[2].data.push(Number(ampOutLoad.toFixed(2)));
+    if (currentStreamChart.data.labels.length > 14) {
+      currentStreamChart.data.labels.shift();
+      currentStreamChart.data.datasets[0].data.shift();
+      currentStreamChart.data.datasets[1].data.shift();
+      currentStreamChart.data.datasets[2].data.shift();
+    }
+    currentStreamChart.update();
+
+    powerVoltChart.data.labels.push(shortTimeLabel);
+    powerVoltChart.data.datasets[0].data.push(Math.round(pltsWatt));
+    powerVoltChart.data.datasets[1].data.push(Math.round(loadWatt));
+    powerVoltChart.data.datasets[2].data.push(voltAc);
+    if (powerVoltChart.data.labels.length > 14) {
+      powerVoltChart.data.labels.shift();
+      powerVoltChart.data.datasets[0].data.shift();
+      powerVoltChart.data.datasets[1].data.shift();
+      powerVoltChart.data.datasets[2].data.shift();
+    }
+    powerVoltChart.update();
+
+    document.getElementById('currentLogTable').innerHTML = currentLogs.slice(0, 12).map(r => `
+      <tr>
+        <td style="white-space:nowrap;"><strong>${r.tanggalWaktu}</strong></td>
+        <td>${fmtNum(r.tegangan)} V</td>
+        <td style="color:#b45309;"><strong>${fmtNum(r.ampInPlts)} A</strong> (${r.wattInPlts}W)</td>
+        <td style="color:#334155;"><strong>${fmtNum(r.ampInPln)} A</strong> (${r.wattInPln}W)</td>
+        <td style="color:#0f766e;"><strong>${fmtNum(r.ampOutLoad)} A</strong> (${r.wattOutLoad}W)</td>
+        <td>${r.ampNet >= 0 ? '+' : ''}${fmtNum(r.ampNet)} A</td>
+        <td>${r.status}</td>
+      </tr>
+    `).join('');
+  }
+
+  function toggleLiveStream() {
+    const btn = document.getElementById('btnStream');
+    if (!btn) return;
+    if (streamTimer) {
+      clearInterval(streamTimer);
+      streamTimer = null;
+      btn.textContent = 'Mulai Streaming Arus';
+      btn.className = 'btn btn-dark';
+    } else {
+      btn.textContent = 'Hentikan Streaming (Live)';
+      btn.className = 'btn btn-primary';
+      streamTimer = setInterval(() => {
+        const cur = parseFloat(document.getElementById('irrSlider').value);
+        const wave = Math.round(Math.sin(Date.now() / 3000) * 35 + (Math.random() * 26 - 13));
+        document.getElementById('irrSlider').value = Math.min(1050, Math.max(120, cur + wave));
+        updateSystem(true);
+      }, 2000);
+    }
+  }
+
+  function setIrradiance(val) {
+    if (!activeUser || (activeUser.role !== 'sarpras' && activeUser.role !== 'superadmin')) return;
+    document.getElementById('irrSlider').value = val;
+    updateSystem(true);
+  }
+
+  async function fetchBogorSolar() {
+    try {
+      const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.5971&longitude=106.8060&current=shortwave_radiation,temperature_2m&timezone=Asia%2FJakarta');
+      const data = await res.json();
+      if (data && data.current) {
+        const rad = Math.max(80, Math.round(data.current.shortwave_radiation || 450));
+        document.getElementById('irrSlider').value = Math.min(1050, rad);
+        updateSystem(true);
+        alert(`Sensor Surya Kota Bogor (Open-Meteo Live):\nIradiasi Matahari: ${rad} W/m2 | Suhu: ${data.current.temperature_2m} C`);
+      }
+    } catch (e) {}
+  }
+
+  function setFloorFilter(floorVal) {
+    currentFloorFilter = floorVal;
+    ['all', 1, 2, 3, 4].forEach(f => {
+      document.getElementById('fl-' + f).className = (f === floorVal) ? 'btn btn-dark' : 'btn btn-outline';
+    });
+    updateSystem(false);
+  }
+
+  function setShift(shiftKey) {
+    currentShift = shiftKey;
+    ['pagi', 'siang', 'malam', 'kosong'].forEach(k => {
+      document.getElementById('btn-' + k).className = (k === shiftKey) ? 'btn btn-primary' : 'btn btn-outline';
+    });
+    const cfg = shiftSchedules[shiftKey];
+    rooms.forEach(r => {
+      r.scheduled = cfg.sched[r.id];
+      r.occupied = cfg.occ[r.id];
+    });
+    const canControl = activeUser && (activeUser.role === 'sarpras' || activeUser.role === 'superadmin');
+    updateSystem(canControl);
+    renderPublicPortal();
+    renderDecisionSupport();
+  }
+
+  function toggleOccupancy(id) {
+    if (!activeUser || (activeUser.role !== 'sarpras' && activeUser.role !== 'superadmin')) return;
+    const r = rooms.find(x => x.id === id);
+    if (r) { r.occupied = !r.occupied; updateSystem(true); renderPublicPortal(); renderDecisionSupport(); }
+  }
+
+  function toggleSchedule(id) {
+    if (!activeUser || (activeUser.role !== 'sarpras' && activeUser.role !== 'superadmin')) return;
+    const r = rooms.find(x => x.id === id);
+    if (r) { r.scheduled = !r.scheduled; updateSystem(true); renderPublicPortal(); renderDecisionSupport(); }
+  }
+
+  function updateSystem(pushCloud = false, customDt = null) {
+    const canControl = activeUser && (activeUser.role === 'sarpras' || activeUser.role === 'superadmin');
+    const cardsContainer = document.getElementById('roomsContainer');
+    cardsContainer.innerHTML = '';
+
+    const visibleRooms = (currentFloorFilter === 'all') ? rooms : rooms.filter(r => r.floor === currentFloorFilter);
+    const voltRef = parseFloat(document.getElementById('voltSlider').value) || 220.0;
+
+    visibleRooms.forEach(r => {
+      const fullWatt = r.lampWatt + r.acWatt;
+      const isAutoSaved = (!r.scheduled && !r.occupied);
+      const activeWatt = isAutoSaved ? 0 : (r.occupied ? fullWatt : r.lampWatt);
+      const ampRoom = activeWatt / voltRef;
+      const roomKwh = (activeWatt / 1000) * DURASI_OPERASIONAL;
+
+      let statusText = 'Aktif (Jadwal & Terisi)';
+      let pillClass = 'pill-on';
+      if (isAutoSaved) { statusText = 'Mati Otomatis (Kosong)'; pillClass = 'pill-auto-off'; }
+      else if (r.scheduled && !r.occupied) { statusText = 'Siaga Jadwal (PIR Kosong)'; pillClass = 'pill-standby'; }
+      else if (!r.scheduled && r.occupied) { statusText = 'Aktif (Deteksi PIR)'; pillClass = 'pill-on'; }
+
+      cardsContainer.innerHTML += `
+        <div class="room-card ${isAutoSaved ? 'saving-active' : 'normal-on'}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <span class="floor-badge">LANTAI ${r.floor}</span>
+              <div style="font-weight:700; font-size:0.92rem;">${r.name}</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);">Lampu ${r.lampWatt}W ${r.acWatt > 0 ? `+ AC ${r.acWatt}W` : '(Non-AC)'}</div>
+            </div>
+            <span class="pill ${pillClass}">${statusText}</span>
+          </div>
+          <div class="sensor-row">
+            <span><strong>Sensor PIR:</strong></span>
+            <button class="toggle-btn ${r.occupied ? 'occupied' : 'empty'}" ${canControl ? '' : 'disabled'} onclick="toggleOccupancy('${r.id}')">
+              ${r.occupied ? 'Ada Orang (ON)' : 'Kosong (OFF)'}
+            </button>
+          </div>
+          <div class="sensor-row">
+            <span><strong>Jadwal Operasional:</strong></span>
+            <button class="toggle-btn ${r.scheduled ? 'occupied' : ''}" ${canControl ? '' : 'disabled'} onclick="toggleSchedule('${r.id}')">
+              ${r.scheduled ? 'Terjadwal' : 'Luar Jadwal'}
+            </button>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.77rem; padding-top:4px; border-top:1px dashed #cbd5e1;">
+            <span>Arus: <strong>${fmtNum(ampRoom)} A</strong> (${activeWatt} W)</span>
+            <span>Estimasi: <strong>${fmtNum(roomKwh)} kWh</strong></span>
+          </div>
+        </div>
+      `;
+    });
+
+    const irr = parseFloat(document.getElementById('irrSlider').value) || 850;
+    document.getElementById('irrValTxt').textContent = `${irr} W/m2`;
+    document.getElementById('voltValTxt').textContent = `${fmtNum(voltRef)} V`;
+
+    const pltsWatt = irr * LUAS_PANEL * EFISIENSI_SISTEM;
+    const loadWatt = getActiveRoomWatt();
+    recordCurrentFlow(irr, pltsWatt, loadWatt, customDt);
+
+    if (pushCloud && canControl) syncFirebasePut();
+  }
+
+  function renderImpactTable() {
+    let sumBefore = 0, sumSisaPln = 0;
+    const tbody = document.getElementById('dummyWeeklyTable');
+    tbody.innerHTML = '';
+
+    dummyWeekly.forEach(d => {
+      const pltsUsed = Math.min(d.afterKwh, d.pltsKwh);
+      const sisaPln = Math.max(0, d.afterKwh - pltsUsed);
+      const costBefore = d.beforeKwh * TARIF;
+      const costAfter = sisaPln * TARIF;
+      const savedRp = costBefore - costAfter;
+      sumBefore += d.beforeKwh;
+      sumSisaPln += sisaPln;
+
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${d.day}</strong></td>
+          <td>${d.weather}</td>
+          <td>${fmtNum(d.beforeKwh)} kWh</td>
+          <td style="color:#b45309;"><strong>${fmtNum(d.pltsKwh)} kWh</strong></td>
+          <td style="color:#0f766e;"><strong>${fmtNum(sisaPln)} kWh</strong></td>
+          <td>${fmtRp(costBefore)}</td>
+          <td>${fmtRp(costAfter)}</td>
+          <td><strong>${fmtRp(savedRp)}</strong></td>
+        </tr>
+      `;
+    });
+
+    const beforeCost = sumBefore * TARIF;
+    const afterCost = sumSisaPln * TARIF;
+    const savedCost = beforeCost - afterCost;
+    const monthSavedCost = (savedCost / 7) * 30;
+    const co2Saved7d = (sumBefore - sumSisaPln) * EMISI_FAKTOR;
+
+    document.getElementById('wkBeforeCost').textContent = fmtRp(beforeCost);
+    document.getElementById('wkAfterCost').textContent = fmtRp(afterCost);
+    document.getElementById('wkSavedCost').textContent = fmtRp(savedCost);
+    document.getElementById('yrSavedSub').textContent = `Proyeksi hemat ${fmtRp(monthSavedCost)} / bulan`;
+    document.getElementById('wkCo2Saved').textContent = `${fmtNum(co2Saved7d)} kg`;
+  }
+
+  // ================= EXPORT EXCEL BERDASARKAN ROLE & PERIODE =================
+  function exportRoleExcel(roleType) {
+    if (!activeUser) return;
+    const periodEl = document.getElementById('exportPeriodSelect');
+    const period = (roleType === 'sarpras_teknis') ? 'harian' : (periodEl ? periodEl.value : 'mingguan');
+    const wb = XLSX.utils.book_new();
+    const tglCetak = getRealTimeDateTime();
+    const voltRef = parseFloat(document.getElementById('voltSlider').value) || 220.0;
+
+    if (period === 'harian') {
+      const dailySheet = [
+        ["LAPORAN TEKNIS HARIAN & LOG TELEMETRY REAL-TIME (SI-ENERGI UBSI BOGOR)"],
+        ["Periode Laporan", "HARIAN (Log Telemetry Real-Time & Beban Ruangan Lantai 1-4)"],
+        ["Pencetak Laporan", activeUser.name],
+        ["Waktu Ekspor", tglCetak],
+        [],
+        ["A. STATUS BEBAN & RELAY RUANGAN GEDUNG 4 LANTAI SAAT INI"],
+        ["Lantai", "Kode", "Nama Zona / Ruangan", "Jadwal", "Sensor PIR", "Daya Aktif (W)", "Arus Keluar (A)", "Status Relay"],
+        ...rooms.map(r => {
+          const isAutoSaved = (!r.scheduled && !r.occupied);
+          const activeW = isAutoSaved ? 0 : (r.occupied ? (r.lampWatt + r.acWatt) : r.lampWatt);
+          return [
+            `Lantai ${r.floor}`, r.id, r.name,
+            r.scheduled ? "Terjadwal" : "Luar Jadwal",
+            r.occupied ? "Terdeteksi Orang" : "Kosong",
+            activeW, Number((activeW / voltRef).toFixed(2)),
+            isAutoSaved ? "OFF (Hemat Otomatis)" : "ON (Suplai Aktif)"
+          ];
+        }),
+        [],
+        ["B. REKAP LOG TELEMETRY ARUS & TEGANGAN REAL-TIME"],
+        ["Tanggal & Waktu (WIB)", "Iradiasi (W/m2)", "Tegangan (V)", "Arus Masuk PLTS (A)", "Daya PLTS (W)", "Arus Masuk PLN (A)", "Daya PLN (W)", "Arus Keluar Gedung (A)", "Neraca Arus (A)", "Status Sistem"],
+        ...currentLogs.map(l => [
+          l.tanggalWaktu, l.iradiasi, l.tegangan, l.ampInPlts, l.wattInPlts, l.ampInPln, l.wattInPln, l.ampOutLoad, l.ampNet, l.status
+        ])
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(dailySheet);
+      ws["!cols"] = [{ wch: 24 }, { wch: 15 }, { wch: 34 }, { wch: 18 }, { wch: 17 }, { wch: 18 }, { wch: 16 }, { wch: 20 }, { wch: 15 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, ws, "Log_Teknis_RealTime");
+      XLSX.writeFile(wb, "Laporan_Teknis_RealTime_SI-ENERGI_UBSI_Bogor.xlsx");
+
+    } else if (period === 'mingguan') {
+      const weeklySheet = [
+        ["LAPORAN MINGGUAN AUDIT ENERGI EBT VS PLN (SI-ENERGI UBSI BOGOR)"],
+        ["Periode Laporan", "MINGGUAN (7 Hari Operasional Gedung 4 Lantai)"],
+        ["Pencetak Laporan", activeUser.name],
+        ["Waktu Ekspor", tglCetak],
+        ["Dasar Tarif & Emisi", `Tarif PLN Rp ${TARIF}/kWh | Faktor Emisi ${EMISI_FAKTOR} kg CO2/kWh`],
+        [],
+        ["Hari", "Kondisi Cuaca", "Baseline PLN (kWh)", "Produksi PLTS EBT (kWh)", "Sisa Beli PLN (kWh)", "Biaya Sebelum (Rp)", "Biaya Sesudah (Rp)", "Penghematan (Rp)", "Reduksi CO2 (kg)"],
+        ...dummyWeekly.map(d => {
+          const pltsUsed = Math.min(d.afterKwh, d.pltsKwh);
+          const sisaPln = Math.max(0, d.afterKwh - pltsUsed);
+          const costBefore = Number((d.beforeKwh * TARIF).toFixed(2));
+          const costAfter = Number((sisaPln * TARIF).toFixed(2));
+          const savedRp = Number((costBefore - costAfter).toFixed(2));
+          const co2 = Number(((d.beforeKwh - sisaPln) * EMISI_FAKTOR).toFixed(2));
+          return [d.day, d.weather, d.beforeKwh, d.pltsKwh, Number(sisaPln.toFixed(2)), costBefore, costAfter, savedRp, co2];
+        })
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(weeklySheet);
+      ws["!cols"] = [{ wch: 14 }, { wch: 22 }, { wch: 18 }, { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, ws, "Audit_Mingguan_7Hari");
+      XLSX.writeFile(wb, "Laporan_Audit_MINGGUAN_SI-ENERGI_UBSI_Bogor.xlsx");
+
+    } else {
+      const monthlyWeeks = [
+        { pekan: 'Pekan 1 (Hari 1-7)',   beforeKwh: 237.04, pltsKwh: 86.16,  sisaPln: 61.76 },
+        { pekan: 'Pekan 2 (Hari 8-14)',  beforeKwh: 237.04, pltsKwh: 91.40,  sisaPln: 56.52 },
+        { pekan: 'Pekan 3 (Hari 15-21)', beforeKwh: 237.04, pltsKwh: 82.80,  sisaPln: 65.12 },
+        { pekan: 'Pekan 4 (Hari 22-30)', beforeKwh: 304.76, pltsKwh: 112.50, sisaPln: 77.45 }
+      ];
+      const monthlySheet = [
+        ["LAPORAN BULANAN REKAPITULASI EBT PLTS VS PLN (SI-ENERGI UBSI BOGOR)"],
+        ["Periode Laporan", "BULANAN (30 Hari / 4 Pekan Operasional Gedung 4 Lantai)"],
+        ["Pencetak Laporan", activeUser.name],
+        ["Waktu Ekspor", tglCetak],
+        ["Dasar Tarif & Emisi", `Tarif PLN Rp ${TARIF}/kWh | Faktor Emisi ${EMISI_FAKTOR} kg CO2/kWh`],
+        [],
+        ["Periode Pekan", "Baseline 100% PLN (kWh)", "Produksi PLTS EBT (kWh)", "Sisa Impor PLN (kWh)", "Tagihan Sebelum (Rp)", "Tagihan Sesudah (Rp)", "Efisiensi Anggaran (Rp)", "Reduksi Emisi CO2 (kg)"],
+        ...monthlyWeeks.map(w => {
+          const cb = Number((w.beforeKwh * TARIF).toFixed(2));
+          const ca = Number((w.sisaPln * TARIF).toFixed(2));
+          const sv = Number((cb - ca).toFixed(2));
+          const co2 = Number(((w.beforeKwh - w.sisaPln) * EMISI_FAKTOR).toFixed(2));
+          return [w.pekan, w.beforeKwh, w.pltsKwh, w.sisaPln, cb, ca, sv, co2];
+        })
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(monthlySheet);
+      ws["!cols"] = [{ wch: 24 }, { wch: 22 }, { wch: 22 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 22 }, { wch: 20 }];
+      XLSX.utils.book_append_sheet(wb, ws, "Audit_Bulanan_30Hari");
+      XLSX.writeFile(wb, "Laporan_Audit_BULANAN_SI-ENERGI_UBSI_Bogor.xlsx");
+    }
+  }
+
+  // ================= PROTEKSI SUHU & SIMULATOR HP WA =================
+  function setTempPreset(val) {
+    if (!activeUser || (activeUser.role !== 'sarpras' && activeUser.role !== 'superadmin')) return;
+    document.getElementById('tempSlider').value = val;
+    evaluateTemperature(true);
+  }
+
+  function evaluateTemperature(addMessage = false) {
+    const temp = parseFloat(document.getElementById('tempSlider').value);
+    const disp = document.getElementById('tempDisplay');
+    const box = document.getElementById('safetyStatusBox');
+    const feed = document.getElementById('waChatFeed');
+    const nowTime = getRealTimeDateTime();
+
+    let state = 'normal';
+    if (temp >= 50) state = 'danger';
+    else if (temp > 45) state = 'warn';
+
+    if (state === 'danger') {
+      disp.style.color = '#b91c1c';
+      disp.textContent = `${fmtNum(temp)} C (BAHAYA >= 50 C - TRIP PROTEKSI)`;
+      box.style.background = '#fef2f2';
+      box.style.borderLeftColor = '#b91c1c';
+      box.innerHTML = `<strong>[PROTEKSI AKTIF]</strong> Suhu inverter/panel atap Lt. 4 mencapai ${fmtNum(temp)} C (>= 50 C). Kontaktor proteksi memutus beban dan peringatan darurat dikirim.`;
+    } else if (state === 'warn') {
+      disp.style.color = '#b45309';
+      disp.textContent = `${fmtNum(temp)} C (PERINGATAN DINI > 45 C)`;
+      box.style.background = '#fffbeb';
+      box.style.borderLeftColor = '#b45309';
+      box.innerHTML = `<strong>[PERINGATAN DINI]</strong> Suhu panel ${fmtNum(temp)} C melewati ambang 45 C. Notifikasi WhatsApp dikirim ke Teknisi Sarpras.`;
+    } else {
+      disp.style.color = '#0f766e';
+      disp.textContent = `${fmtNum(temp)} C (AMAN)`;
+      box.style.background = 'var(--primary-soft)';
+      box.style.borderLeftColor = 'var(--primary)';
+      box.innerHTML = `<strong>[STATUS NORMAL]</strong> Suhu titik panel berada di ${fmtNum(temp)} C (di bawah ambang batas 45 C).`;
+    }
+
+    if (addMessage && state !== lastTempState) {
+      lastTempState = state;
+      let html = '';
+      if (state === 'danger') {
+        html = `<div class="wa-msg alert"><strong>[DARURAT PROTEKSI SI-ENERGI]</strong><br>Suhu inverter atap Lt. 4 mencapai <strong>${fmtNum(temp)} C</strong> (>= 50 C). Pemutus pengaman diaktifkan otomatis.<div class="wa-msg-time">${nowTime} - Terkirim</div></div>`;
+        publicNotices.unshift({ type: 'danger', title: 'Peringatan Proteksi Suhu Panel Surya Atap Lt. 4', body: `Suhu inverter mencapai ${fmtNum(temp)} C. Kontaktor pengaman aktif, beban sementara dialihkan ke jaringan PLN.`, time: nowTime });
+        recordWaDispatch('Teknisi Sarpras & Super Admin', `DARURAT: Suhu inverter Lt. 4 mencapai ${fmtNum(temp)} C, kontaktor pengaman aktif.`);
+      } else if (state === 'warn') {
+        html = `<div class="wa-msg alert"><strong>[PERINGATAN DINI SI-ENERGI]</strong><br>Suhu panel terdeteksi <strong>${fmtNum(temp)} C</strong> (melewati ambang 45 C). Mohon pemeriksaan preventif.<div class="wa-msg-time">${nowTime} - Terkirim</div></div>`;
+        publicNotices.unshift({ type: 'warn', title: 'Peringatan Dini Suhu Perangkat PLTS', body: `Suhu panel surya berada pada ${fmtNum(temp)} C. Tim Sarpras sedang melakukan pemantauan preventif.`, time: nowTime });
+        recordWaDispatch('Teknisi Sarpras', `PERINGATAN DINI: Suhu panel PLTS terdeteksi ${fmtNum(temp)} C (>45 C).`);
+      } else {
+        html = `<div class="wa-msg"><strong>[PEMULIHAN NORMAL SI-ENERGI]</strong><br>Suhu panel kembali aman di <strong>${fmtNum(temp)} C</strong>.<div class="wa-msg-time">${nowTime} - Terkirim</div></div>`;
+      }
+      if (publicNotices.length > 6) publicNotices.pop();
+      feed.innerHTML += html;
+      feed.scrollTop = feed.scrollHeight;
+    }
+    renderPublicPortal();
+  }
+
+  // ================= SINKRONISASI FIREBASE =================
+  async function syncFirebasePut() {
+    try {
+      const res = await fetch(`${FIREBASE_URL}/si_energi_ubsi_bogor_v13.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentShift,
+          irr: parseFloat(document.getElementById('irrSlider').value),
+          volt: parseFloat(document.getElementById('voltSlider').value),
+          suhu: parseFloat(document.getElementById('tempSlider').value),
+          announcement: document.getElementById('announcementText').textContent,
+          rooms
+        })
+      });
+      if (res.ok) document.getElementById('dbSyncBadge').textContent = 'Firebase Live (Sync)';
+    } catch (e) {
+      document.getElementById('dbSyncBadge').textContent = 'Mode Lokal';
+    }
+  }
+
+  async function syncFirebaseGet() {
+    try {
+      const res = await fetch(`${FIREBASE_URL}/si_energi_ubsi_bogor_v13.json`);
+      if (res.ok) {
+        document.getElementById('dbSyncBadge').textContent = 'Firebase Live (Sync)';
+        const d = await res.json();
+        if (d && d.rooms) {
+          currentShift = d.currentShift || 'pagi';
+          if (d.irr) document.getElementById('irrSlider').value = d.irr;
+          if (d.volt) document.getElementById('voltSlider').value = d.volt;
+          if (d.suhu) document.getElementById('tempSlider').value = d.suhu;
+          if (d.announcement) document.getElementById('announcementText').textContent = d.announcement;
+          d.rooms.forEach((sr, i) => {
+            if (rooms[i]) { rooms[i].occupied = sr.occupied; rooms[i].scheduled = sr.scheduled; }
+          });
+          updateSystem(false);
+          evaluateTemperature(false);
+          renderDecisionSupport();
+        }
+      }
+    } catch (e) {}
+  }
+
+  document.getElementById('irrSlider').addEventListener('input', () => {
+    if (activeUser && (activeUser.role === 'sarpras' || activeUser.role === 'superadmin')) {
+      updateSystem(true);
+      renderDecisionSupport();
+    }
+  });
+  document.getElementById('voltSlider').addEventListener('input', () => {
+    if (activeUser && (activeUser.role === 'sarpras' || activeUser.role === 'superadmin')) updateSystem(true);
+  });
+  document.getElementById('tempSlider').addEventListener('input', () => {
+    if (activeUser && (activeUser.role === 'sarpras' || activeUser.role === 'superadmin')) {
+      evaluateTemperature(true);
+      syncFirebasePut();
+    }
+  });
+
+  // Inisialisasi Awal dengan Stempel Tanggal & Jam Real-Time Berurutan
+  renderImpactTable();
+  for (let i = 5; i >= 0; i--) {
+    document.getElementById('irrSlider').value = 820 + Math.round(Math.sin(i) * 40);
+    updateSystem(false, getRealTimeDateTime(-i * 10));
+  }
+  applyRoleSession(null);
+  evaluateTemperature(false);
+  updateLiveClocks();
+  setInterval(updateLiveClocks, 1000);
+  syncFirebaseGet();
+  setInterval(syncFirebaseGet, 5000);
+</script>
+</body>
+</html>
